@@ -187,8 +187,24 @@ def pack(runtime, report, out, exe):
     print(f"Packed {len(expected)} Sage extensions into {out} (SHA256 {sha(out)})")
 
 
+def prepare_inputs(source, runtime, plan, work, data):
+    """Recreate all compiler-side patches and generated files as an installer would."""
+    from ci.compile_all import Build
+    require(data["plan_sha256"] == sha(plan), "Different Sage extension plan for this package")
+    build = Build(argparse.Namespace(source=source, runtime=runtime, work=work, plan=plan,
+                                     scratch=None, no_install=False))
+    require({m["name"]: m["source"] for m in build.plan["modules"]} ==
+            {m["name"]: m["source"] for m in data["modules"]},
+            "Compiler sources differ from the installation plan")
+    build.prepare()
+    for row in data["modules"]:
+        require(sha(build.base / row["source"]) == row["source_sha256"],
+                f"Wrong Cython source for {row['name']}")
+    return build
+
+
 def install(source, runtime, archive, plan, work, exe):
-    from ci.compile_all import Build, RC_BOOTSTRAP
+    from ci.compile_all import RC_BOOTSTRAP
     sys.path.insert(0, str(ROOT / "windows"))
     from sage_version import source_info
     identity = source_info(source)
@@ -207,14 +223,7 @@ def install(source, runtime, archive, plan, work, exe):
         stage = Path(temp) / "payload"
         unpack(exe, archive, stage, set(expected) | {REPORT, *NOTICES})
         data = check_payload(stage, stage / REPORT, expected)
-        # Recreate compiler-side source patches and generated interpreter files
-        # from the matching checkout without invoking the extension compiler.
-        build = Build(argparse.Namespace(source=source, runtime=runtime, work=work, plan=plan,
-                                         scratch=None, no_install=False))
-        build.prepare()
-        for row in data["modules"]:
-            require(sha(build.base / row["source"]) == row["source_sha256"],
-                    f"Wrong Cython source for {row['name']}")
+        build = prepare_inputs(source, runtime, plan, work, data)
         for key, row in targets(data["modules"]).items():
             target = build.out / key
             require(target.resolve().is_relative_to(build.out.resolve())
@@ -233,6 +242,9 @@ def install(source, runtime, archive, plan, work, exe):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
+    review = actions.add_parser("verify-inputs", help="Check all compiler sources from a relocated release")
+    for name in ("source", "plan", "work", "report"):
+        review.add_argument("--" + name, type=lambda s: Path(s).resolve(), required=True)
     for action, names in (("pack", ("runtime", "report", "out")),
                           ("install", ("source", "runtime", "archive", "plan", "work"))):
         cmd = actions.add_parser(action)
@@ -240,7 +252,13 @@ def main(argv=None):
             cmd.add_argument("--" + name, type=lambda value: Path(value).resolve(), required=True)
         cmd.add_argument("--sevenzip", type=Path)
     args = vars(parser.parse_args(argv))
-    fn = pack if args.pop("action") == "pack" else install
+    action = args.pop("action")
+    if action == "verify-inputs":
+        data = load(args.pop("report"))
+        prepare_inputs(**args, runtime=args["work"] / "runtime", data=data)
+        print("Verified relocated input hashes for", len(data["modules"]), "Sage extensions")
+        return
+    fn = pack if action == "pack" else install
     exe = archiver(args.pop("sevenzip"))
     fn(**args, exe=exe)
 

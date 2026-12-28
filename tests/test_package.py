@@ -164,8 +164,10 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(report, self.report)
             out.write_bytes(b"verified Sage extensions")
 
-        with patch.object(overlay, "pack", side_effect=fake_pack) as pack:
+        with patch.object(overlay, "pack", side_effect=fake_pack) as pack, \
+                patch.object(package, "check_relocation") as relocated:
             self.package("--overlay")
+            relocated.assert_called_once()
             pack.assert_called_once()
         stage = self.unpack(extra=True)
         self.assertCountEqual([overlay.sha(p) for p in (stage / "work").rglob("*") if p.is_file()],
@@ -180,6 +182,13 @@ class PackageTests(unittest.TestCase):
         with self.assertRaises((ValueError, RuntimeError)):
             self.package()
         self.assertFalse((self.assets / "SHA256SUMS.txt").exists())
+
+    def test_location_dependent_input_blocks_release(self):
+        with patch.object(package, "check_relocation", side_effect=ValueError("input mismatch")), \
+                patch.object(overlay, "pack") as pack, self.assertRaisesRegex(ValueError, "input mismatch"):
+            self.package("--overlay")
+        pack.assert_not_called()
+        self.assertFalse(self.assets.exists())
 
     def test_partial_patch_cannot_reconstruct_staged_tree(self):
         self.diff.write_bytes(git(self.sage, "diff", "--cached", "--binary", "HEAD", "--", "source.txt"))

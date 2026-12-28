@@ -160,6 +160,17 @@ def installer(source, stage, version, source_hash, extensions_hash):
     (stage / name).write_text(text, encoding="utf-8-sig", newline="\r\n")
 
 
+def check_relocation(source, scratch, report):
+    """Use the exported port, not the original checkout, to rebuild the input plan."""
+    scratch.mkdir()
+    plan = scratch / "extensions.json"
+    ci = source / "port/ci"
+    subprocess.run([sys.executable, "-B", ci / "extensions.py", "--source", source / "sage",
+                    "--out", plan], cwd=scratch, check=True)
+    subprocess.run([sys.executable, "-B", ci / "overlay.py", "verify-inputs", "--source", source / "sage",
+                    "--plan", plan, "--work", scratch / "work", "--report", report], cwd=scratch, check=True)
+
+
 def package(root, assets, with_extensions):
     require(not assets.exists() or (assets.is_dir() and not any(assets.iterdir())),
             "Choose a new or empty release directory")
@@ -188,6 +199,7 @@ def package(root, assets, with_extensions):
         archive(exe, source, sources)
         if with_extensions:
             compiled = stage / f"{prefix}-win64-extensions.7z"
+            check_relocation(source, temp / "installation check", root / "work/full-build.json")
             overlay.pack(root / f"{prefix}-win64", root / "work/full-build.json", compiled, exe)
             installer(source, stage, version, sha(sources), sha(compiled))
         meta["artifacts"] = {p.name: {"sha256": sha(p), "bytes": p.stat().st_size}
