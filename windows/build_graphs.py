@@ -38,7 +38,6 @@ def get_package(dest, package):
             raise RuntimeError('Unexpected SHA-256 for ' + file.name)
         file.write_bytes(data)
     prefix = dest / 'ucrt64'
-    # Resolve a stable prefix before concurrent archive members create it.
     prefix.mkdir(exist_ok=True, parents=True)
     prefix = prefix.resolve(strict=True)
     with file.open('rb') as raw, zstandard.ZstdDecompressor().stream_reader(raw) as stream, tarfile.open(fileobj=stream, mode='r|') as archive:
@@ -46,7 +45,7 @@ def get_package(dest, package):
             if not member.isfile() or not member.name.startswith('ucrt64/'):
                 continue
             target = (dest / member.name).resolve()
-            if not target.is_relative_to(prefix.resolve()):
+            if not target.is_relative_to(prefix):
                 raise RuntimeError(member.name)
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(archive.extractfile(member).read())
@@ -71,8 +70,10 @@ def build(source, runtime, toolchain, dest):
     def run(*cmd, cwd=src):
         subprocess.run(cmd, cwd=cwd, env=env, check=True)
 
-    with concurrent.futures.ThreadPoolExecutor(3) as pool:
-        list(pool.map(lambda p: get_package(dest, p), PACKAGES))
+    # The packages share one tree. On Windows, a concurrent mkdir during
+    # Path.resolve() can produce an inconsistent canonical path.
+    for package in PACKAGES:
+        get_package(dest, package)
     shutil.copytree(prefix / 'share/licenses', stage / 'share/licenses', dirs_exist_ok=True)
     dll = stage / 'bin/libbliss.dll'
     shutil.copyfile(prefix / 'bin/libbliss.dll', dll)

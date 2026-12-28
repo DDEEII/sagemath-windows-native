@@ -201,8 +201,9 @@ def build(source, runtime, toolchain, dest):
     (out / 'generators').mkdir(exist_ok=True, parents=True)
     (stage / 'bin').mkdir(exist_ok=True, parents=True)
     PACKAGES.update(GENERATORS)
-    with concurrent.futures.ThreadPoolExecutor(4) as pool:
-        list(pool.map(lambda p: get_package(dest, p), GENERATORS))
+    # Extract into the shared ucrt64/bin directory in a stable order.
+    for package in GENERATORS:
+        get_package(dest, package)
     shutil.copytree(prefix / 'share/licenses', stage / 'share/licenses', dirs_exist_ok=True)
     shutil.copyfile(prefix / 'bin/benzene.exe', stage / 'bin/benzene.exe')
     build_planar(stage, tcbin, dest, env)
