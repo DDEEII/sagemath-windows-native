@@ -4,7 +4,7 @@
 Install one pinned SageMath release into a fresh Windows build directory.
 .DESCRIPTION
 Use the copy attached to the GitHub release. Verify this script before
-running it. Requires 64-bit Windows, Python 3.12+, Git, 7-Zip and curl.exe.
+running it. Requires 64-bit Windows, Python 3.12 or 3.13, Git, 7-Zip and curl.exe.
 The source distribution builds external components locally and downloads
 locked dependencies. Precompiled Sage extensions come from the same release.
 .EXAMPLE
@@ -16,7 +16,7 @@ param(
     [string]$Destination,
     [Alias('PythonPath')]
     [string]$Python = 'python.exe',
-    [ValidateRange(1, 128)]
+    [ValidateRange(1, 32)]
     [int]$Jobs = 4
 )
 Set-StrictMode -Version Latest
@@ -84,8 +84,8 @@ $PythonExe = (Get-Command -Name $Python -CommandType Application | Select-Object
 $Curl = (Get-Command -Name 'curl.exe' -CommandType Application | Select-Object -First 1).Source
 $null = Get-Command -Name 'git.exe' -CommandType Application
 $SevenZip = Find-SageArchiver
-& $PythonExe -I -B -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) and sys.maxsize > 2**32 else 1)'
-if ($LASTEXITCODE -ne 0) { throw 'Select a 64-bit Python 3.12 or newer using -Python.' }
+& $PythonExe -I -B -c 'import sys; sys.exit(0 if (3, 12) <= sys.version_info < (3, 14) and sys.maxsize > 2**32 else 1)'
+if ($LASTEXITCODE -ne 0) { throw 'Select a 64-bit Python 3.12 or 3.13 using -Python.' }
 
 $BaseUrl = "https://github.com/$Repository/releases/download/v$Version-win64-extensions"
 $Download = Join-Path $Root 'downloads'
