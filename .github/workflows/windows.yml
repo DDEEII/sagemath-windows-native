@@ -114,8 +114,13 @@ jobs:
       - name: Bundle only the reviewed release assets and verify checksums
         if: env.MODE != 'check'
         run: |
-          $extra = if ($env:MODE -eq 'source') { @() } else { @('--overlay') }
-          python ci/package.py --root $env:ROOT --assets "$env:ROOT/assets" @extra
+          $packageArgs = @('ci/package.py', '--root', $env:ROOT, '--assets', "$env:ROOT/assets")
+          if ($env:MODE -in 'build','publish','auto') {
+            $packageArgs += '--overlay'
+          } elseif ($env:MODE -ne 'source') {
+            throw "Unexpected packaging mode $env:MODE"
+          }
+          python @packageArgs
       - name: Store verified release inputs
         id: store
         if: env.MODE != 'check'
