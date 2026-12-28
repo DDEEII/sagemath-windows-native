@@ -17,7 +17,9 @@ A community Windows port of SageMath using MinGW-w64, UCRT and native CPython. T
 
 ## 安装或从源码构建
 
-建议使用 Windows 11 x64、64 位 Python 3.13、Git、7-Zip 和 curl.exe。准备一个可写的短路径和约 30 GB 可用空间。下载量约 2 GB，另需检出源码。PowerShell 下执行以下命令。安装完成后，在生成的 `SageMath-<版本>-win64` 目录运行 `sage.exe`。交互、脚本、Jupyter 和本机编译示例见[中文使用说明](windows/README.zh-CN.md)。
+Choose a short, writable ASCII path such as `D:\SageBuild` for installation or compilation. This applies to every parent directory. The bootstrap version of Singular and the MinGW linker can fail on non-ASCII paths. Run `sage.exe` in the resulting `SageMath-<version>-win64` folder after installation.
+
+建议使用 Windows 11 x64、64 位 Python 3.13、Git、7-Zip 和 curl.exe。安装和编译请使用可写的短路径，例如 `D:\SageBuild`。**包括上级目录在内，整个路径需使用 ASCII 字符**，否则引导阶段的 Singular 或 MinGW 链接器可能无法加载文件。建议预留约 30 GB 空间。下载量约 2 GB，另需检出源码。PowerShell 下执行以下命令。安装完成后，在生成的 `SageMath-<版本>-win64` 目录运行 `sage.exe`。交互、脚本、Jupyter 和本机编译示例见[中文使用说明](windows/README.zh-CN.md)。
 
 **使用已发布的扩展。** 仅当正式扩展版存在时，从同一发行页下载 `Install-SageMath.ps1` 和 `SHA256SUMS.txt`。先对照发行正文中的清单哈希，再核对脚本哈希。仓库内同名文件是待填入版本与摘要的模板。安装会下载依赖并编译外部组件。
 

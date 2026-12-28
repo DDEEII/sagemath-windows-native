@@ -5,6 +5,7 @@ Install one pinned SageMath release into a fresh Windows build directory.
 .DESCRIPTION
 Use the copy attached to the GitHub release. Verify this script before
 running it. Requires 64-bit Windows, Python 3.12 or 3.13, Git, 7-Zip and curl.exe.
+Choose a short ASCII destination, including all parent directories.
 The source distribution builds external components locally and downloads
 locked dependencies. Precompiled Sage extensions come from the same release.
 .EXAMPLE
@@ -37,6 +38,9 @@ if (-not $Destination) {
     $Destination = Join-Path (Get-Location).Path "SageMath-$Version-build"
 }
 $Root = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination)
+if ($Root -cmatch '[^\x00-\x7F]') {
+    throw 'Use an ASCII build path such as -Destination D:\SageBuild. The native tools require it.'
+}
 if (Test-Path -LiteralPath $Root) {
     if (-not (Test-Path -LiteralPath $Root -PathType Container) -or
         (Get-ChildItem -LiteralPath $Root -Force | Select-Object -First 1)) {
@@ -125,10 +129,10 @@ if ((Get-Content -LiteralPath $VersionFile -Raw -Encoding UTF8).Trim() -cne $Ver
 }
 # Isolate build dependencies from the user's Python installation.
 $Venv = Join-Path $Root 'build-python'
-& $PythonExe -I -B -m venv $Venv
+& $PythonExe -I -B -X utf8 -m venv $Venv
 if ($LASTEXITCODE -ne 0) { throw 'Could not create the build environment.' }
 $HostPython = Join-Path $Venv 'Scripts\python.exe'
-& $HostPython -I -B -m pip install --require-hashes -r $Requirements
+& $HostPython -I -B -X utf8 -m pip install --require-hashes --only-binary=:all: -r $Requirements
 if ($LASTEXITCODE -ne 0) { throw 'Could not install the pinned build requirements.' }
 & $HostPython -B -X utf8 $Builder --root $Root --overlay $Overlay --jobs $Jobs
 if ($LASTEXITCODE -ne 0) { throw "Native installation failed. The build directory is $Root" }

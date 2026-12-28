@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 
 CI = Path(__file__).resolve().parent
 sys.path.insert(0, str(CI.parent / "windows"))
@@ -97,8 +98,15 @@ def main():
     args = parser.parse_args()
     if sys.platform != "win32" or sys.maxsize <= 2**32:
         parser.error("Use Windows x64 and a 64-bit build Python")
-    os.environ.update(PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1", GIT_TERMINAL_PROMPT="0")
-    build(args.root.resolve(), args.jobs, args.offline, args.overlay and args.overlay.resolve(strict=True))
+    root = args.root.resolve()
+    if not str(root).isascii():
+        parser.error(r"Use an ASCII build path such as D:\SageBuild. The native tools require it.")
+    # MinGW's assembler may fail to open temporary objects under a localized
+    # user profile even when the checkout itself has an ASCII path.
+    with tempfile.TemporaryDirectory(dir=root, prefix="tmp-") as temp:
+        os.environ.update(PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1", GIT_TERMINAL_PROMPT="0",
+                          TMPDIR=temp, TEMP=temp, TMP=temp)
+        build(root, args.jobs, args.offline, args.overlay and args.overlay.resolve(strict=True))
 
 
 if __name__ == "__main__":
