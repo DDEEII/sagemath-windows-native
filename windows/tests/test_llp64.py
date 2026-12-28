@@ -2,6 +2,24 @@ from math import prod
 from random import Random
 import pytest
 
+
+def test_flint_ntl_signed_coefficients_and_quaternion_denominators():
+    from sage.all import NumberField, PolynomialRing, QuaternionAlgebra, ZZ
+    from sage.libs.ntl.ntl_ZZX import ntl_ZZX
+    ring = PolynomialRing(ZZ, "x")
+    x = ring.gen()
+    field = NumberField(x**3 - 2, "a")
+    a = field.gen()
+    algebra = QuaternionAlgebra(field, -1, -3)
+    for bits in (0, 31, 32, 63, 64, 65, 127, 512, 1024):
+        n = (ZZ(1) << bits) - 1
+        assert ring(ntl_ZZX([-n, 0, n, 1])) == x**3 + n*x**2 - n
+        coords = [a, field(-2)/3, a**2 - field(1)/2, n*a]
+        q = algebra(coords)
+        assert list(q) == coords
+        assert q.reduced_norm() == sum(c*c*w for c, w in zip(coords, (1, 1, 3, 3)))
+
+
 def test_large_moduli_and_signed_residues():
     from sage.arith.multi_modular import MultiModularBasis
     from sage.arith.misc import previous_prime
