@@ -21,9 +21,9 @@ import traceback
 import pefile
 
 if __package__:
-    from .extensions import discover
+    from .extensions import discover, generator_inputs, interpreter_generator
 else:
-    from extensions import discover
+    from extensions import discover, generator_inputs, interpreter_generator
 
 SITE = Path("lib/python3.14/site-packages")
 FIXES = Path(__file__).resolve().parent / "compiler/fixes"
@@ -127,8 +127,10 @@ class Build:
         # The generator uses just all.py as its cache stamp. A reused build
         # directory may contain stale or incomplete outputs from a previous run.
         (gen / "all.py").unlink(missing_ok=True)
-        subprocess.run([sys.executable, "-B", self.source / "src/sage_setup/autogen/interpreters/__main__.py", gen],
-                       check=True, env=self.env)
+        entry = interpreter_generator(self.source)
+        if generator_inputs(entry, self.source) != self.plan.get("generator_inputs"):
+            raise ValueError("Interpreter generator inputs changed since planning")
+        subprocess.run([sys.executable, "-B", entry, gen], check=True, env=self.env)
         for item in self.plan["generated_files"]:
             generated = self.base / item
             if generated.is_relative_to(gen):

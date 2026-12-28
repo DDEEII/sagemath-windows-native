@@ -748,9 +748,7 @@ index cf0201ff17bd5360a80f6686197e32ec5c66751a..2d62d6e96dfaee5ef0fab774fc4a80b6
        - ``'multiprocessing'`` -- use multiprocessing library
        - ``'reference'`` -- use a fake serial reference implementation
      - ``ncpus`` -- integer; maximal number of subprocesses to use at the same time
-@@ -309,6 +307,11 @@ def parallel(p_iter='fork', ncpus=None, **kwds):
-       by ``'fork'``; zero means not at all)
-     - ``reseed_rng``: reseed the rng (random number generator) in each subprocess
+@@ -311,4 +309,9 @@ def parallel(p_iter='fork', ncpus=None, **kwds):
  
 +    On Windows the two process backends use fresh native Python interpreters.
 +    Functions, their captured variables, inputs and results must be serializable

@@ -501,6 +501,37 @@ def meson(source, table, settings):
             raise ValueError(f"{origin}: unclosed Meson condition")
 
 
+def source_requirement(source, key, req):
+    """Verify only the matching release tools' own SPKG version constraints.
+
+    These packages ship in the Sage source tree. This evidence is scoped to
+    the exact SPKG self-reference. It cannot satisfy a runtime dependency.
+    """
+    match = re.fullmatch(r"build/pkgs/(sage_docbuild|sage_setup)/version_requirements\.txt/([^/]+)", key)
+    if not match or norm(match[1]) != match[2] or not req["active"]:
+        return None
+    package, name = match.groups()
+    if (req["names"] != [name] or set(req) != {"names", "kind", "active", "required", "constraint"}
+            or req["kind"] != "python"
+            or not re.fullmatch(r"~=[0-9]+(?:\.[0-9]+)+(?:(?:[ab]|rc)[0-9]+)?", req["constraint"])):
+        return None
+    recipe = source / "build/pkgs" / package / "package-version.txt"
+    project = source / "pkgs" / name
+    ref = recipe.readlink().as_posix() if recipe.is_symlink() else read(recipe).strip()
+    version = read(source / "VERSION.txt").strip()
+    metadata = tomllib.loads(read(project / "pyproject.toml"))
+    dynamic = metadata.get("tool", {}).get("setuptools", {}).get("dynamic", {})
+    if (ref != "../../../VERSION.txt" or read(project / "VERSION.txt").strip() != version
+            or metadata.get("project", {}).get("name") != name
+            or "version" not in metadata["project"].get("dynamic", [])
+            or dynamic.get("version") != {"file": ["VERSION.txt"]}
+            or not (source / "src" / package / "__init__.py").is_file()):
+        return dict(state="conflict", reason=f"{name} does not match the Sage source release")
+    if not SpecifierSet(req["constraint"]).contains(Version(version), prereleases=True):
+        return dict(state="conflict", reason=f"Sage source {version} does not satisfy {req['constraint']}")
+    return dict(state="source_compatible", provider=project.relative_to(source).as_posix(), versions=[version])
+
+
 def resolve(req, versions):
     if not req["active"]:
         return {"state": "inactive"}
@@ -580,7 +611,7 @@ def compare(old, inventory, versions, report):
                             blockers.append(f"build/pkgs/{key}: new {field} dependency {edge} lacks Windows evidence")
             elif category == "requirements" and after and after["active"] and after["required"]:
                 state = report["resolution"][key]
-                if state["state"] != "compatible":
+                if state["state"] not in ("compatible", "source_compatible"):
                     blockers.append(f"{key}: {state['reason']}")
                 for field in ("modules", "static", "has_headers", "fallback", "method"):
                     if after.get(field) != (before or {}).get(field):
@@ -620,7 +651,8 @@ def evaluate(args, report):
     meson(args.source, requirements, settings)
     inventory.update(settings=settings, requirements=requirements)
     report.update(inventory=inventory, windows_fingerprint=digest, runtime_metadata=observations)
-    results = {key: resolve(req, versions) for key, req in requirements.items()}
+    results = {key: source_requirement(args.source, key, req) or resolve(req, versions)
+               for key, req in requirements.items()}
     report["resolution"] = results
     for name, values in observations.get("python", {}).items():
         if len(values) > 1:

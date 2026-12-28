@@ -1,5 +1,6 @@
 """Offline synthetic Meson checkouts for the Windows extension planner."""
 from contextlib import redirect_stdout
+from argparse import Namespace
 import io
 import json
 from pathlib import Path
@@ -191,7 +192,8 @@ endforeach
 """)
         self.write("src/sage/modules/vector_mod2_dense.pyx", "")
         self.write("src/sage/ext/interpreters/meson.build", """\
-interpreters = custom_target('interp', output: ['helper.c', 'wrapper_rr.pyx'])
+interpreters = custom_target('interp', output: ['helper.c', 'wrapper_rr.pyx'],
+  command: [py, files('../../../sage_setup/autogen/interpreters/__main__.py'), '@OUTDIR@'])
 extension_data = {'wrapper_rr': interpreters[1]}
 foreach name, pyx : extension_data
   py.extension_module(name, sources: pyx, subdir: 'sage/ext/interpreters', install: true)
@@ -204,6 +206,49 @@ endforeach
         self.assertIn("sage.modules.vector_mod2_dense", targets)
         self.assertEqual(targets["sage.interfaces.sagespawn"]["source"],
                          "src/sage/interfaces/sagespawn_windows.pyx")
+
+    def test_interpreter_move_follows_meson_and_keeps_cbc_review(self):
+        self.write("src/sage/meson.build", "subdir('arith')\nsubdir('ext/interpreters')\n")
+        name = "src/sage/ext/interpreters/meson.build"
+        recipe = """\
+interpreters = custom_target('interp', output: ['wrapper_rr.pyx'],
+    command: [py, files('ENTRY'), '@OUTDIR@'])
+py.extension_module('wrapper_rr', sources: interpreters[0], install: true,
+    subdir: 'sage/ext/interpreters')
+"""
+        old = "src/sage_setup/autogen/interpreters/__main__.py"
+        new = "tools/interpreters-autogen/__main__.py"
+        self.write(old, "# legacy")
+        self.write(name, recipe.replace("ENTRY", "../../../" + old[4:]))
+        first = self.run_cli("--freeze")
+        self.assertEqual(list(first["generator_inputs"]), [old])
+        self.write(name, recipe.replace("ENTRY", "../../../../" + new))
+        self.assertIn("missing", self.run_cli(status=2)["blockers"][0])
+        self.write(new, "import sys\nfrom pathlib import Path\n"
+                   "(Path(sys.argv[1]) / 'wrapper_rr.pyx').write_text('# moved', encoding='utf-8')\n")
+        self.write("tools/interpreters-autogen/internal/generator.py", "# generator")
+        moved = self.run_cli()
+        self.assertTrue(moved["changes"]["generator_changed"])
+        self.assertEqual(moved["changes"]["affected"], ["sage.ext.interpreters.wrapper_rr"])
+        self.assertEqual(ext.interpreter_generator(self.root), self.root / new)
+        self.assertNotIn(old, moved["generator_inputs"])
+        self.assertEqual(len(moved["generator_inputs"]), 2)
+        from ci.compile_all import Build
+        build = Build(Namespace(source=self.root, runtime=self.runtime, plan=self.out,
+                                work=self.root / "work", scratch=None, no_install=True))
+        build.prepare()
+        generated = build.src / "sage/ext/interpreters/wrapper_rr.pyx"
+        self.assertEqual(generated.read_text(encoding="utf-8"), "# moved")
+        self.write("tools/interpreters-autogen/internal/generator.py", "# modified")
+        with self.assertRaisesRegex(ValueError, "generator inputs changed"):
+            build.prepare()
+        self.write("src/sage/arith/extra.pyx", "# optional CBC backend")
+        self.meson.write_text(ARITH + DIRECT.replace("py_dep, gmp", "py_dep, cbc"), encoding="utf-8")
+        blocked = self.run_cli(status=1)
+        self.assertEqual(blocked["changes"]["new_dependencies"], ["cbc"])
+        self.assertTrue(blocked["modules"][0]["optional"])
+        self.write(name, recipe.replace("ENTRY", "../../../../tools/unknown/__main__.py"))
+        self.assertIn("unsupported interpreter generator", self.run_cli(status=2)["blockers"][0])
 
     def test_runtime_and_full_build_hashes(self):
         report = self.run_cli()

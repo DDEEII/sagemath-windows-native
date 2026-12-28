@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LOCK = Path(__file__).with_name("extensions-lock.json")
 ABI = {"implementation": "cp314", "platform": "mingw_x86_64_ucrt_gnu",
        "machine": "AMD64", "suffix": ".cp314-mingw_x86_64_ucrt_gnu.pyd"}
-OPTIONAL = set("bliss braiding brial brial_groebner coxeter3 ec homfly mcqd mtx rw sirocco tdlib".split())
+OPTIONAL = set("bliss braiding brial brial_groebner cbc coxeter3 ec homfly mcqd mtx rw sirocco tdlib".split())
 NATIVE = {".c", ".cc", ".cpp", ".cxx"}
 LINBOX = "sage.libs.linbox.linbox_flint_interface"
 AUXILIARY = {"sage._bootstrap"}
@@ -310,6 +310,31 @@ def fingerprint(obj):
     return digest(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode())
 
 
+def interpreter_generator(source):
+    """Choose the reviewed entry point specified by Sage's Meson recipe."""
+    directory = "src/sage/ext/interpreters"
+    meson = source / directory / "meson.build"
+    targets = [expr(s.split("=", 1)[1].strip()) for s in statements(meson.read_text(encoding="utf-8"))
+               if re.match(r"interpreters\s*=\s*custom_target\b", s)]
+    commands = [kw.value for call in targets for kw in call.keywords if kw.arg == "command"]
+    if len(targets) != 1 or len(commands) != 1:
+        raise ValueError("expected one interpreter generator command")
+    command = flat(value(commands[0], {"py": "py"}, directory))
+    for path in ("src/sage_setup/autogen/interpreters/__main__.py",
+                 "tools/interpreters-autogen/__main__.py"):
+        if command == ["py", posixpath.relpath(path, directory), "@OUTDIR@"]:
+            entry = source / path
+            if not entry.is_file() or entry.resolve() != source.resolve() / path:
+                raise ValueError(f"missing or redirected interpreter source generator {path}")
+            return entry
+    raise ValueError(f"unsupported interpreter generator command {command}")
+
+
+def generator_inputs(entry, source):
+    return {p.relative_to(source).as_posix(): digest(p.read_bytes().replace(b"\r\n", b"\n"))
+            for p in sorted(entry.parent.rglob("*.py"))}
+
+
 def hash_inputs(source, plan):
     """Record sources, literal Cython includes and local declaration dependencies.
 
@@ -334,11 +359,9 @@ def hash_inputs(source, plan):
     if pyx - sources:
         raise ValueError(f"unmapped Cython sources: {sorted(pyx - sources)}")
     available = contents.keys() | generated
-    gen_dir = source / "src/sage_setup/autogen/interpreters"
-    generator = {p.relative_to(source).as_posix(): digest(p.read_bytes().replace(b"\r\n", b"\n"))
-                 for p in sorted(gen_dir.rglob("*.py"))}
-    if any(m["generated"] for m in plan["modules"]) and not generator:
-        raise ValueError("missing interpreter source generator")
+    generator = {}
+    if any(m["generated"] for m in plan["modules"]):
+        generator = generator_inputs(interpreter_generator(source), source)
     plan["generator_inputs"] = generator
     for m in plan["modules"]:
         missing = {m["source"], *m["extra_sources"], *m["headers"]} - available

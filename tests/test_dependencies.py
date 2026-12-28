@@ -149,6 +149,44 @@ class DependenciesTest(unittest.TestCase):
         self.put("build/pkgs/unresolved/type", "standard")
         self.assertIn("unresolved", str(self.run_gate(1)["blockers"]))
 
+    def test_sage_tool_self_reference_is_scoped_to_its_own_recipe(self):
+        self.put("VERSION.txt", "11.0")
+        for name in ("sage-docbuild", "sage-setup"):
+            package = name.replace("-", "_")
+            self.put(f"src/{package}/__init__.py", "")
+            self.put(f"pkgs/{name}/pyproject.toml", f"[project]\nname='{name}'\ndynamic=['version']\n"
+                     "[tool.setuptools.dynamic]\nversion={file=['VERSION.txt']}\n")
+            self.put(f"pkgs/{name}/VERSION.txt", "11.0")
+            self.put(f"build/pkgs/{package}/package-version.txt", "../../../VERSION.txt")
+            self.put(f"build/pkgs/{package}/type", "standard")
+            self.put(f"build/pkgs/{package}/version_requirements.txt", f"{name} ~= 11.0rc2")
+        self.run_gate(0, "--freeze")
+        self.original = self.lock.read_bytes()
+        self.put("VERSION.txt", "11.1.beta0")
+        for name in ("sage-docbuild", "sage-setup"):
+            package = name.replace("-", "_")
+            self.put(f"pkgs/{name}/VERSION.txt", "11.1.beta0")
+            self.put(f"build/pkgs/{package}/version_requirements.txt", f"{name} ~= 11.0")
+        report = self.run_gate(0)
+        self.assertEqual(report["summary"]["required_source_compatible"], 2)
+        prefix = "build/pkgs/sage_docbuild/version_requirements.txt"
+        evidence = report["resolution"][prefix + "/sage-docbuild"]
+        self.assertEqual(evidence["versions"], ["11.1.beta0"])
+        self.assertEqual(evidence["provider"], "pkgs/sage-docbuild")
+        self.put("pyproject.toml", self.project.replace("numpy>=2.3", "sage-docbuild~=11.0"))
+        self.assertIn("pyproject.toml/dependencies/sage-docbuild", str(self.run_gate(1)["blockers"]))
+        self.put("pyproject.toml", self.project)
+        for req in ("sage-docbuild ~= 12.0", "sage-docbuild[extra] ~= 11.0", "unknown ~= 11.0"):
+            with self.subTest(req=req):
+                self.put(prefix, req)
+                self.assertIn(prefix, str(self.run_gate(1)["blockers"]))
+        self.put(prefix, "sage-docbuild ~= 11.0")
+        self.put("pkgs/sage-docbuild/VERSION.txt", "11.0")
+        self.assertIn("does not match", str(self.run_gate(1)["blockers"]))
+        self.put("pkgs/sage-docbuild/VERSION.txt", "11.1.beta0")
+        self.put("build/pkgs/sage_docbuild/package-version.txt", "11.1.beta0")
+        self.assertIn("does not match", str(self.run_gate(1)["blockers"]))
+
     def test_windows_markers_and_new_extra(self):
         self.put("pyproject.toml", self.project.replace("!= 'win32'", "== 'win32'")
                  .replace("numpy>=2.3", "numpy[fancy]>=2.3"))
