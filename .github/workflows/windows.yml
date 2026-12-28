@@ -103,7 +103,11 @@ jobs:
           "ROOT=$folder" >> $env:GITHUB_ENV
           "Build volume has $([math]::Round($drive.Free / 1GB, 1)) GiB free" >> $env:GITHUB_STEP_SUMMARY
           Get-Command 7z.exe,git.exe,curl.exe -ErrorAction Stop
-          python -m pip install --retries 5 --only-binary=:all: --require-hashes -r ci/requirements.txt
+          # Match the release installer, including the Windows venv redirector.
+          python -I -B -X utf8 -m venv "$folder/build-python"
+          if ($LASTEXITCODE) { throw 'Failed to create the build environment' }
+          "$folder\build-python\Scripts" >> $env:GITHUB_PATH
+          & "$folder/build-python/Scripts/python.exe" -m pip install --retries 5 --only-binary=:all: --require-hashes -r ci/requirements.txt
       - name: Unit tests and offline release checks
         run: python -m unittest discover -s tests -v
       - name: Replay patches, compare Git trees and inspect upstream changes

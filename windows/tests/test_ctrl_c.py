@@ -87,8 +87,12 @@ def test(exe):
         info = subprocess.STARTUPINFO()
         info.dwFlags |= subprocess.STARTF_USESHOWWINDOW
         info.wShowWindow = subprocess.SW_HIDE
+        # On Windows a venv python.exe is a redirector that stays attached
+        # to the console. Start the stdlib-only controller directly so the
+        # exact PID checks above still guard every Ctrl+C broadcast.
+        controller = getattr(sys, "_base_executable", None) or sys.executable
         p = subprocess.run(
-            [sys.executable, "-B", str(Path(__file__).resolve()), str(exe), str(root)],
+            [controller, "-I", "-S", "-B", str(Path(__file__).resolve()), str(exe), str(root)],
             cwd=root,
             env=env,
             creationflags=subprocess.CREATE_NEW_CONSOLE,
