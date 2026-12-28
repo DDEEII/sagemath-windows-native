@@ -1,0 +1,179 @@
+name: SageMath for Windows
+run-name: Windows · ${{ inputs.mode || (github.event_name == 'schedule' && 'auto' || 'check') }} · ${{ inputs.version || github.event_name }}
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        description: Check, build without publishing, publish source preview, or publish tested extensions
+        options: [check, build, source, publish]
+        required: true
+        default: check
+      version:
+        type: string
+        description: Stable version (empty uses reviewed baseline for check, latest stable otherwise)
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ (github.event_name == 'schedule' || inputs.mode == 'publish' || inputs.mode == 'source') && 'release' || github.run_id }}
+  cancel-in-progress: false
+
+env:
+  PYTHONUTF8: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
+  GIT_TERMINAL_PROMPT: '0'
+
+jobs:
+  select:
+    name: Select a stable upstream commit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.sage.outputs.version }}
+      commit: ${{ steps.sage.outputs.commit }}
+      run: ${{ steps.sage.outputs.run }}
+      mode: ${{ steps.mode.outputs.mode }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Choose build policy
+        id: mode
+        env:
+          MODE: ${{ inputs.mode || (github.event_name == 'schedule' && 'auto' || 'check') }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          case "$MODE" in
+            auto|publish|source)
+              if [[ "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]]; then
+                echo "::error::Release requests require the default branch"
+                exit 1
+              fi ;;
+            check|build) ;;
+            *) exit 1 ;;
+          esac
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+      - name: Verify annotated tag, version bounds and release history
+        id: sage
+        env:
+          MODE: ${{ steps.mode.outputs.mode }}
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 ci/upstream.py --mode "$MODE" --version="$VERSION"
+
+  windows:
+    name: Patch and verify Sage ${{ needs.select.outputs.version }} on Windows x64
+    needs: select
+    if: needs.select.outputs.run == 'true'
+    runs-on: windows-2025
+    timeout-minutes: 350
+    outputs:
+      artifact: ${{ steps.store.outputs.artifact-id }}
+    env:
+      VERSION: ${{ needs.select.outputs.version }}
+      UPSTREAM: ${{ needs.select.outputs.commit }}
+      MODE: ${{ needs.select.outputs.mode }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Set up a short path on the drive with the most free space
+        run: |
+          $drive = Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Name -in 'C','D' } |
+            Sort-Object -Descending -Property Free | Select-Object -First 1
+          $folder = Join-Path $drive.Root "s$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          New-Item -ItemType Directory -Path $folder -ErrorAction Stop | Out-Null
+          "ROOT=$folder" >> $env:GITHUB_ENV
+          "Build volume has $([math]::Round($drive.Free / 1GB, 1)) GiB free" >> $env:GITHUB_STEP_SUMMARY
+          Get-Command 7z.exe,git.exe,curl.exe -ErrorAction Stop
+          python -m pip install --retries 5 --only-binary=:all: --require-hashes -r ci/requirements.txt
+      - name: Unit tests and offline release checks
+        run: python -m unittest discover -s tests -v
+      - name: Replay patches, compare Git trees and inspect upstream changes
+        run: python ci/prepare.py --root $env:ROOT --version $env:VERSION --commit $env:UPSTREAM
+      - name: Build every Sage extension and run Windows tests
+        if: env.MODE != 'check' && env.MODE != 'source'
+        run: python ci/build.py --root $env:ROOT --jobs 3
+      - name: Bundle only the reviewed release assets and verify checksums
+        if: env.MODE != 'check'
+        run: |
+          $extra = if ($env:MODE -eq 'source') { @() } else { @('--overlay') }
+          python ci/package.py --root $env:ROOT --assets "$env:ROOT/assets" @extra
+      - name: Store verified release inputs
+        id: store
+        if: env.MODE != 'check'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.ROOT }}/assets/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Report build decisions
+        if: always() && env.ROOT != ''
+        run: python ci/summary.py --root $env:ROOT
+      - name: Preserve diagnostic reports
+        if: always() && env.ROOT != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: checks-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.ROOT }}/reports/
+            ${{ env.ROOT }}/work/full-build.json
+            ${{ env.ROOT }}/work/native-build.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  release:
+    name: Verify and publish on GitHub
+    needs: [select, windows]
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (github.event_name == 'schedule' ||
+      (github.event_name == 'workflow_dispatch' && (inputs.mode == 'publish' || inputs.mode == 'source')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.windows.outputs.artifact }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/assets
+      - name: Check HEAD, publish a verified draft and read back asset digests
+        env:
+          MODE: ${{ needs.select.outputs.mode }}
+          VERSION: ${{ needs.select.outputs.version }}
+          UPSTREAM: ${{ needs.select.outputs.commit }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$MODE" in
+            source) kind=--source-only ;;
+            auto|publish) kind=--overlay ;;
+            *) exit 1 ;;
+          esac
+          python3 -I ci/release.py --version "$VERSION" --commit "$UPSTREAM" --assets "$RUNNER_TEMP/assets" "$kind" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash

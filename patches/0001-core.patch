@@ -1,0 +1,730 @@
+diff --git a/conftest.py b/conftest.py
+index b62374c294670adbd57801a43ec67903a4fd2961..fd471ae20be5494553402f4abde9d9f5d324cb69 100644
+--- a/conftest.py
++++ b/conftest.py
+@@ -386,5 +386,8 @@ def tmpfile():
+     from os import unlink
+     from tempfile import NamedTemporaryFile
+     t = NamedTemporaryFile(delete=False)
+-    yield t
+-    unlink(t.name)
++    try:
++        yield t
++    finally:
++        t.close()
++        unlink(t.name)
+diff --git a/src/sage/arith/multi_modular.pyx b/src/sage/arith/multi_modular.pyx
+index 6488eb227610053dfae35aab16ed4d585f01b364..c5904a55832512facb0573844ef44f679dc0e679 100644
+--- a/src/sage/arith/multi_modular.pyx
++++ b/src/sage/arith/multi_modular.pyx
+@@ -34,6 +34,16 @@ ai = arith_llong()
+ MAX_MODULUS = MOD_INT_MAX
+ 
+ 
++# Moduli and their canonical residues fit in unsigned long, but exceed the
++# signed long range on Windows. Use GMP's unsigned setters throughout.
++cdef inline mod_int _crt_digit(mod_int b, mpz_t z, mod_int m, mod_int inverse) noexcept:
++    # Normalize before multiplying so the product fits in signed mod_int.
++    cdef mod_int delta = b - <mod_int>mpz_fdiv_ui(z, m)
++    if delta < 0:
++        delta += m
++    return (delta * inverse) % m
++
++
+ cdef class MultiModularBasis_base():
+     r"""
+     This class stores a list of machine-sized prime numbers,
+@@ -450,10 +460,10 @@ cdef class MultiModularBasis_base():
+         cdef mpz_t z
+         mpz_init(z)
+         if start == 0:
+-            mpz_set_si(self.partial_products[0], self.moduli[0])
++            mpz_set_ui(self.partial_products[0], self.moduli[0])
+             start += 1
+         for i in range(start, self.n):
+-            mpz_set_si(z, self.moduli[i])
++            mpz_set_ui(z, self.moduli[i])
+             mpz_mul(self.partial_products[i], self.partial_products[i-1], z)
+         mpz_clear(z)
+         self._refresh_prod()
+@@ -563,14 +573,14 @@ cdef class MultiModularBasis_base():
+         mpz_init(u)
+         if offset == 0:
+             s = 1
+-            mpz_init_set_si(z, b[0])
++            mpz_init_set_ui(z, b[0])
+             if b[0] == 0:
+                 while s < len and b[s] == 0:  # fast forward to first nonzero
+                     s += 1
+         else:
+             s = 0
+         for i in range(s, len):
+-            mpz_set_si(u, ((b[i] + m[i] - mpz_fdiv_ui(z, m[i])) * self.C[i]) % m[i])
++            mpz_set_ui(u, _crt_digit(b[i], z, m[i], self.C[i]))
+             mpz_mul(u, u, self.partial_products[i-1])
+             mpz_add(z, z, u)
+ 
+@@ -614,12 +624,12 @@ cdef class MultiModularBasis_base():
+         for j in range(vc):
+             i = s
+             if offset == 0:
+-                mpz_set_si(z[j], b[0][j])
++                mpz_set_ui(z[j], b[0][j])
+                 if b[0][j] == 0:
+                     while i < len and b[i][j] == 0:  # fast forward to first nonzero
+                         i += 1
+             while i < len:
+-                mpz_set_si(u, ((b[i][j] + m[i] - mpz_fdiv_ui(z[j], m[i])) * self.C[i]) % m[i])  # u = ((b_i - z) * C_i) % m_i
++                mpz_set_ui(u, _crt_digit(b[i][j], z[j], m[i], self.C[i]))  # u = ((b_i - z) * C_i) % m_i
+                 mpz_mul(u, u, self.partial_products[i-1])
+                 mpz_add(z[j], z[j], u)
+                 i += 1
+@@ -673,6 +683,10 @@ cdef class MultiModularBasis_base():
+         bs = <mod_int*>check_allocarray(n, sizeof(mod_int))
+         for i in range(n):
+             bs[i] = b[i]
++            if bs[i] < 0 or bs[i] >= self.moduli[i]:
++                bs[i] %= self.moduli[i]
++                if bs[i] < 0:
++                    bs[i] += self.moduli[i]
+         cdef Integer z
+         z = PY_NEW(Integer)
+         self.mpz_crt_tail(z.value, bs, 0, n)
+diff --git a/src/sage/calculus/calculus.py b/src/sage/calculus/calculus.py
+index a03f20779893cbc3ea46e3bb68b83f3b5b54b842..3ca512163171102cf16e63cca977e6af63313e2c 100644
+--- a/src/sage/calculus/calculus.py
++++ b/src/sage/calculus/calculus.py
+@@ -1829,8 +1829,9 @@ def laplace(ex, t, s, algorithm='maxima'):
+         sage: p1 = plot(xt, 0, 1/2, rgbcolor=(1,0,0))                                   # needs sage.plot
+         sage: p2 = plot(yt, 0, 1/2, rgbcolor=(0,1,0))                                   # needs sage.plot
+         sage: import tempfile
+-        sage: with tempfile.NamedTemporaryFile(suffix='.png') as f:                     # needs sage.plot
+-        ....:     (p1 + p2).save(f.name)
++        sage: from pathlib import Path
++        sage: with tempfile.TemporaryDirectory() as d:                                   # needs sage.plot
++        ....:     (p1 + p2).save(Path(d) / 'laplace.png')
+ 
+     Another example::
+ 
+diff --git a/src/sage/categories/sets_cat.py b/src/sage/categories/sets_cat.py
+index 031ead3c14b3b4fe0d36f165939c0f1d9143d229..d977f2d190364c7f4e17cf0f8f21d238e8363908 100644
+--- a/src/sage/categories/sets_cat.py
++++ b/src/sage/categories/sets_cat.py
+@@ -3243,6 +3243,10 @@ Please use, e.g., S.algebra(QQ, category=Semigroups())""".format(self))
+                     sage: P = Blah(category=C)                                          # needs sage.modules
+                     sage: P     # indirect doctest                                      # needs sage.modules
+                     The subset algebra of {1, 2, 3} over Rational Field in the realization Blah
++
++                Remove the temporary realization from the shared example::
++
++                    sage: A._realizations.remove(P)                                   # needs sage.modules
+                 """
+                 return "{} in the realization {}".format(self.realization_of(), self._realization_name())
+ 
+diff --git a/src/sage/cli/__init__.py b/src/sage/cli/__init__.py
+index 0905062d321511893b7a61285794c1ad382dc3e3..f685dd264d9bca2ffb2a5a6827edcfa956f581a6 100644
+--- a/src/sage/cli/__init__.py
++++ b/src/sage/cli/__init__.py
+@@ -12,8 +12,14 @@ from sage.cli.run_file_cmd import RunFileCmd
+ 
+ def main() -> int:
+     input_args = sys.argv[1:]
++    if sys.platform == 'win32' and input_args[:1] in (['-t'], ['--test']):
++        from sage.doctest.__main__ import main as run_tests
++        del sys.argv[1]
++        return run_tests()
+     parser = argparse.ArgumentParser(
+         prog="sage",
++        epilog=("Use sage -t FILE to run serial doctests, or sage --python ARGS "
++                "to start the bundled Python.") if sys.platform == 'win32' else None,
+         description="If no command is given, starts the interactive interpreter where you can enter statements and expressions, immediately execute them and see their results.",
+     )
+     parser.add_argument(
+diff --git a/src/sage/cli/eval_cmd.py b/src/sage/cli/eval_cmd.py
+index 5e9502656397348c1b36898a20ad1c5368fb7442..e0a9086fbf1eb05fbeda9bc6e30d14bbd15c66c8 100644
+--- a/src/sage/cli/eval_cmd.py
++++ b/src/sage/cli/eval_cmd.py
+@@ -41,5 +41,8 @@ class EvalCmd:
+         Execute the given command.
+         """
+         code = preparse(self.options.command)
+-        eval(compile(code, "<cmdline>", "exec"), sage_globals())
++        namespace = sage_globals()
++        from sage.calculus.predefined import x
++        namespace.setdefault('x', x)
++        exec(compile(code, "<cmdline>", "exec"), namespace)
+         return 0
+diff --git a/src/sage/cli/run_file_cmd.py b/src/sage/cli/run_file_cmd.py
+index 7ad52033cb95f318ed47a694640799d2fcde8b31..37626ec6c3bf71ec94082ae2a34f77f5dc326daa 100644
+--- a/src/sage/cli/run_file_cmd.py
++++ b/src/sage/cli/run_file_cmd.py
+@@ -45,11 +45,15 @@ class RunFileCmd:
+         Execute the given command.
+         """
+         input_file = self.options.file[0]
++        namespace = sage_globals()
+         if input_file.endswith('.sage'):
++            from sage.calculus.predefined import x
++            namespace.setdefault('x', x)
+             input_file = str(preparse_file_named(input_file))
+         if input_file.endswith('.pyx') or input_file.endswith('.spyx'):
+             s = load_cython(input_file)
+-            eval(compile(s, tmp_filename(), 'exec'), sage_globals())
++            eval(compile(s, tmp_filename(), 'exec'), namespace)
+         else:
+-            eval(compile(open(input_file, 'rb').read(), input_file, 'exec'), sage_globals())
++            with open(input_file, 'rb') as f:
++                exec(compile(f.read(), input_file, 'exec'), namespace)
+         return 0
+diff --git a/src/sage/doctest/__main__.py b/src/sage/doctest/__main__.py
+index bbd2078845ccd2fcc7898f0bcc05151608ecef55..f1ffb7077cd3338ea14f5728b170ed1b19a56a7e 100644
+--- a/src/sage/doctest/__main__.py
++++ b/src/sage/doctest/__main__.py
+@@ -4,7 +4,7 @@ import shlex
+ import sys
+ 
+ # Note: the DOT_SAGE and SAGE_STARTUP_FILE environment variables have already been set by sage-env
+-DOT_SAGE = os.environ.get('DOT_SAGE', os.path.join(os.environ.get('HOME'),
++DOT_SAGE = os.environ.get('DOT_SAGE', os.path.join(os.path.expanduser('~'),
+                                                    '.sage'))
+ 
+ # Override to not pick up user configuration, see Issue #20270
+@@ -188,6 +188,10 @@ def main():
+                            '--baseline_stats_path', '--baseline-stats-path']
+ 
+     args = parser.parse_args(new_arguments)
++    if sys.platform == 'win32':
++        if args.nthreads != 1:
++            parser.error("Parallel doctesting needs POSIX fork. Use -p 1 on Windows.")
++        args.serial = True
+ 
+     if not args.filenames and not (args.all or args.new or args.installed) and args.all_except is None:
+         print('either use --new, --all, --all-except=..., --installed, or some filenames')
+@@ -226,6 +230,8 @@ def main():
+         # so we construct one big compound statement instead.
+         pytest_markers += " and not long"
+     pytest_options = ["-m", pytest_markers]
++    if sys.platform == 'win32':
++        pytest_options += ['-p', 'no:cacheprovider', '--import-mode=importlib']
+ 
+     if pytest_nprocs != 1 and not find_spec("xdist"):
+         # The default is "1", so anything else is an explicit request
+diff --git a/src/sage/doctest/external.py b/src/sage/doctest/external.py
+index 0379cea3eea4fde9cfc25f02dedab183efa65bb4..af47b80f083ef2cc3c64ef0bf1f532a47b7c9d63 100644
+--- a/src/sage/doctest/external.py
++++ b/src/sage/doctest/external.py
+@@ -38,7 +38,8 @@ import platform
+ # trac #27754.
+ # With Python 3.14, the default changed to 'forkserver' on Linux as well.
+ # Sage doctesting requires 'fork' method.
+-multiprocessing.set_start_method('fork', force=True)
++if 'fork' in multiprocessing.get_all_start_methods():
++    multiprocessing.set_start_method('fork', force=True)
+ Array = multiprocessing.Array
+ 
+ # Functions in this module whose name is of the form 'has_xxx' tests if the
+diff --git a/src/sage/doctest/forker.py b/src/sage/doctest/forker.py
+index b5de0c3022dbf3ea14c0da61fc7438fff6031368..2e666af8903ce4c5d83776595ae9303e9c3a09d3 100644
+--- a/src/sage/doctest/forker.py
++++ b/src/sage/doctest/forker.py
+@@ -95,7 +95,8 @@ if typing.TYPE_CHECKING:
+ # trac #27754.
+ # With Python 3.14, the default changed to 'forkserver' on Linux as well.
+ # Sage doctesting requires 'fork' method.
+-multiprocessing.set_start_method('fork', force=True)
++if 'fork' in multiprocessing.get_all_start_methods():
++    multiprocessing.set_start_method('fork', force=True)
+ 
+ 
+ def _sorted_dict_pprinter_factory(start, end):
+diff --git a/src/sage/env.py b/src/sage/env.py
+index 8701a274ff4f370669f10a8cc8d331efe4502b48..e921d0e1c22fdbd1fc95670792f67bc71ca17bdc 100644
+--- a/src/sage/env.py
++++ b/src/sage/env.py
+@@ -239,7 +239,7 @@ SAGE_GAP_MEMORY = var('SAGE_GAP_MEMORY', None)
+ SAGE_GAP_COMMAND = var('SAGE_GAP_COMMAND', None)
+ 
+ # post process
+-if DOT_SAGE is not None and ' ' in DOT_SAGE:
++if os.name != 'nt' and DOT_SAGE is not None and ' ' in DOT_SAGE:
+     print("Your home directory has a space in it.  This")
+     print("will probably break some functionality of Sage.  E.g.,")
+     print("the GAP interface will not work. A workaround")
+diff --git a/src/sage/ext/ccobject.h b/src/sage/ext/ccobject.h
+index 1b6ec010b153a7bf12675ab08a8f9ceb02eb82e3..c3f7f49606e5693dafd189158b2bd0e704463dd3 100644
+--- a/src/sage/ext/ccobject.h
++++ b/src/sage/ext/ccobject.h
+@@ -44,6 +44,17 @@ static CYTHON_INLINE PyObject* ccrepr(const T& x)
+ }
+ 
+ 
++/* Binary C++ archives may contain arbitrary bytes. */
++template <class T>
++static CYTHON_INLINE PyObject* ccbytes(const T& x)
++{
++    std::ostringstream stream;
++    stream << x;
++    const std::string data = stream.str();
++    return PyBytes_FromStringAndSize(data.data(), data.size());
++}
++
++
+ /* Arrays */
+ template <class T>
+ static inline T* Allocate_array(size_t n)
+diff --git a/src/sage/ext/cplusplus.pxd b/src/sage/ext/cplusplus.pxd
+index a414256649cda4dc2ca293f0c731abadc7bbba12..cf8434351c5b1c210018bbfcb4bbf7ae143e69b4 100644
+--- a/src/sage/ext/cplusplus.pxd
++++ b/src/sage/ext/cplusplus.pxd
+@@ -12,5 +12,8 @@ cdef extern from "ccobject.h":
+     # Print representation of any C++ object
+     str ccrepr[T](const T& x)
+ 
++    # Serialize a binary archive without decoding it as text.
++    bytes ccbytes[T](const T& x)
++
+     # Read a Python bytes/str into a C++ object
+     int ccreadstr[T](T x, object b) except -1
+diff --git a/src/sage/ext_data/gap/kernel-info.g b/src/sage/ext_data/gap/kernel-info.g
+index aaa0d8ede016e28f251dac75de99472e61487991..d6b89531213d357d4b9695183b05527ed6724fe5 100644
+--- a/src/sage/ext_data/gap/kernel-info.g
++++ b/src/sage/ext_data/gap/kernel-info.g
+@@ -1,3 +1,4 @@
++SET_PRINT_FORMATTING_STDOUT(false);
+ # Print the GAP version, architecture, and root paths on separate
+ # lines, without initializing the library. (That is, quickly.)
+ #
+diff --git a/src/sage/misc/_cython_windows.py b/src/sage/misc/_cython_windows.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..8349cbd814e72b6e1dd4c6c85d83db89a274b802
+--- /dev/null
++++ b/src/sage/misc/_cython_windows.py
+@@ -0,0 +1,145 @@
++# SPDX-License-Identifier: GPL-2.0-or-later
++"""Build Sage Cython extensions using a relocatable MinGW UCRT64 toolchain."""
++
++import atexit
++from functools import cache
++import os
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++import sysconfig
++import tempfile
++
++
++def compiler_root():
++    """Locate a UCRT64 compiler compatible with the bundled interpreter."""
++    if 'SAGE_UCRT64' in os.environ:
++        options = [Path(os.environ['SAGE_UCRT64'])]
++    else:
++        root = Path(sys.prefix)
++        options = [root / 'tools/ucrt64', root.parent / 'ucrt64']
++        gcc = shutil.which('gcc.exe')
++        if gcc:
++            options.append(Path(gcc).parent.parent)
++    required = ('bin/gcc.exe', 'bin/g++.exe', 'include/python3.14/Python.h')
++    for tc in options:
++        if all((tc / n).is_file() for n in required):
++            return tc.resolve()
++    raise RuntimeError(
++        'Native Cython compilation requires the Sage UCRT64 development tools. '
++        'Set SAGE_UCRT64 to a matching UCRT64 prefix with GCC, G++ and Python 3.14 headers.'
++    )
++
++
++@cache
++def spyx_directory():
++    """Give loaded DLLs a temporary directory separate from other Sage files."""
++    directory = Path(tempfile.mkdtemp(prefix='sage-spyx-'))
++    atexit.register(_cleanup, directory)
++    return directory
++
++
++def _cleanup(directory):
++    # Windows keeps loaded DLLs locked until the process exits. Delete normal
++    # files immediately, then have a short-lived helper retry the remaining
++    # .pyd files and empty directories only, without following junctions.
++    shutil.rmtree(directory, ignore_errors=True)
++    if not directory.exists():
++        return
++    retry = """
++from pathlib import Path
++import sys
++import time
++
++root = Path(sys.argv[1])
++for _ in range(100):
++    if not root.is_dir() or root.is_junction() or root.is_symlink():
++        break
++    try:
++        for child in root.iterdir():
++            if child.is_dir() and not child.is_junction() and not child.is_symlink():
++                for dll in child.glob('*.pyd'):
++                    dll.unlink(missing_ok=True)
++                child.rmdir()
++        root.rmdir()
++        break
++    except OSError:
++        time.sleep(.1)
++"""
++    try:
++        subprocess.Popen([sys.executable, '-I', '-S', '-B', '-c', retry, str(directory)],
++                         creationflags=subprocess.CREATE_NO_WINDOW,
++                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
++                         stderr=subprocess.DEVNULL)
++    except OSError:
++        # The process may be closing under a Windows job that forbids children.
++        pass
++
++
++def standard_settings(dirs):
++    """Use the package's DLLs and avoid a dependency on Unix pkg-config."""
++    tc = compiler_root()
++    runtime = Path(sys.prefix)
++    site = runtime / 'lib/python3.14/site-packages'
++    inc = [tc / 'include/python3.14', *dirs, site / 'cysignals',
++           site / 'numpy/_core/include', site / 'sage/cpython', site / 'sage/libs/flint',
++           site / 'sage/libs/ntl', site / 'sage/libs/gmp', site / 'sage/ext', site / 'sage/libs/singular', site / 'sage/rings',
++           site / 'sage/rings/finite_rings', site / 'sage/rings/polynomial',
++           tc / 'include/singular']
++    incdirs = [str(p) for p in inc if p.is_dir()]
++    aliases = {'OPENMP_CFLAGS': ['-fopenmp'], 'OPENMP_CXXFLAGS': ['-fopenmp'],
++               'OPENMP_LDFLAGS': ['-fopenmp'], 'LINUX_NOEXECSTACK': []}
++    for name, libs in dict(GSL=['gsl', 'gslcblas'], NTL=['ntl'], ZLIB=['z'], M4RI=['m4ri'],
++                           LAPACK=['openblas'], LIBPNG=['png16'], GDLIB=['gd']).items():
++        for field, value in dict(LIBRARIES=libs, CFLAGS=[], LIBEXTRA=[], INCDIR=[], LIBDIR=[]).items():
++            aliases[name + '_' + field] = value
++    aliases.update(SINGULAR_INCDIR=[], SINGULAR_LIBDIR=[],
++                   SINGULAR_CFLAGS=['-DSING_NDEBUG', '-DOM_NDEBUG'],
++                   SINGULAR_LIBRARIES=['flint', 'factory', 'polys', 'Singular', 'omalloc',
++                                       'singular_resources', 'gf2x'])
++    libs = ['mpfr', 'gmp', 'gmpxx', 'pari', 'm', 'gsl', 'ntl']
++    return libs, [str(runtime / 'bin'), str(tc / 'lib')], incdirs, aliases
++
++
++def _library_flag(bindir, name):
++    """MinGW can link against the exact DLL distributed in the runtime."""
++    unversioned = bindir / ('lib' + name + '.dll')
++    if unversioned.is_file():
++        return str(unversioned)
++    exact = list(bindir.glob('lib' + name + '-*.dll'))
++    if len(exact) == 1:
++        return str(exact[0])
++    return '-l' + name
++
++
++def build(extension, includes, target_dir, verbose):
++    """Build one Cython extension, respecting the distutils options on the source."""
++    tc = compiler_root()
++    runtime = Path(sys.prefix)
++    target = Path(target_dir)
++    out = target / (extension.name + sysconfig.get_config_var('EXT_SUFFIX'))
++    cxx = extension.language == 'c++' or any(x.endswith(('.cc', '.cpp', '.cxx'))
++                                             for x in extension.sources)
++    cmd = [str(tc / 'bin' / ('g++.exe' if cxx else 'gcc.exe')), '-shared',
++           '-O2', '-g0', '-DNDEBUG', '-fwrapv', '-fno-strict-aliasing',
++           '-Wl,--no-insert-timestamp']
++    if 'Singular' in extension.libraries:
++        cmd += ['-DSING_NDEBUG', '-DOM_NDEBUG']
++    cmd += ['-I' + str(p) for p in dict.fromkeys([*extension.include_dirs, *includes])]
++    cmd += ['-D' + k + ('=' + str(v) if v is not None else '') for k, v in extension.define_macros]
++    cmd += ['-U' + k for k in extension.undef_macros]
++    cmd += [*extension.extra_compile_args, *extension.sources, *extension.extra_objects]
++    cmd += ['-L' + str(p) for p in extension.library_dirs]
++    cmd += [str(runtime / 'bin/libpython3.14.dll')]
++    cmd += [_library_flag(runtime / 'bin', lib) for lib in extension.libraries]
++    cmd += [*extension.extra_link_args, '-o', str(out)]
++    env = dict(os.environ, PATH=str(tc / 'bin') + os.pathsep + os.environ.get('PATH', ''))
++    if verbose > 0:
++        print(subprocess.list2cmdline(cmd))
++    proc = subprocess.run(cmd, env=env, capture_output=True)
++    diagnostic = (proc.stdout + proc.stderr).decode('utf-8', errors='replace')
++    if proc.returncode:
++        raise RuntimeError(diagnostic.strip() or f'GCC exited with status {proc.returncode}')
++    if verbose >= 0 and diagnostic:
++        sys.stderr.write(diagnostic)
+diff --git a/src/sage/misc/cython.py b/src/sage/misc/cython.py
+index 8b8940bd00f7f0d5e064873d030a723d82da8a56..5fc5587dbbeece58f7d9d73a16f4df384f7a52cb 100644
+--- a/src/sage/misc/cython.py
++++ b/src/sage/misc/cython.py
+@@ -84,6 +84,9 @@ def _standard_libs_libdirs_incdirs_aliases():
+          [...],
+          {...})
+     """
++    if os.name == 'nt':
++        from sage.misc._cython_windows import standard_settings
++        return standard_settings(get_include_dirs())
+     aliases = cython_aliases()
+     standard_libs = ["mpfr", "gmp", "gmpxx", "pari", "m"]
+     from sage.features.eclib import Eclib
+@@ -329,12 +332,20 @@ def cython(filename, verbose=0, compile_message=False,
+         base, ext = os.path.splitext(os.path.basename(filename))
+     else:
+         base = os.path.abspath(filename)
++    if os.name == 'nt' and not create_local_so_file:
++        # Short module names avoid nested path length limits in the compiler.
++        import hashlib
++        base = 'sage_spyx_' + hashlib.sha256(os.fsencode(base)).hexdigest()[:24]
+     base = sanitize(base)
+ 
+     # This is the *temporary* directory where we store the pyx file.
+     # spyx_tmp changes when we start Sage, so old (but not stale) pyx
+     # files must be rebuilt at the moment.
+-    target_dir = os.path.join(spyx_tmp(), base)
++    if os.name == 'nt':
++        from sage.misc._cython_windows import spyx_directory
++        target_dir = os.path.join(spyx_directory(), base)
++    else:
++        target_dir = os.path.join(spyx_tmp(), base)
+ 
+     # Build directory for Cython/distutils
+     build_dir = os.path.join(target_dir, "build")
+@@ -344,7 +355,12 @@ def cython(filename, verbose=0, compile_message=False,
+         # Find the name.
+         if use_cache:
+             from importlib.machinery import EXTENSION_SUFFIXES
+-            for f in os.listdir(target_dir):
++            candidates = os.listdir(target_dir)
++            if os.name == 'nt':
++                # Previous DLLs can remain locked on Windows. Try the newest first.
++                candidates.sort(key=lambda f: os.stat(os.path.join(target_dir, f)).st_mtime_ns,
++                                reverse=True)
++            for f in candidates:
+                 for suffix in EXTENSION_SUFFIXES:
+                     if f.endswith(suffix):
+                         # use the first matching extension
+@@ -466,48 +482,52 @@ def cython(filename, verbose=0, compile_message=False,
+             raise ValueError("cannot view annotated file without creating it")
+         view_annotate_callback(os.path.join(target_dir, name + ".html"))
+ 
+-    # This emulates running "setup.py build" with the correct options
+-    #
+-    # setuptools plugins considered harmful:
+-    # If build isolation is not in use and setuptools_scm is installed,
+-    # then its file_finders entry point is invoked, which we don't need.
+-    # And with setuptools_scm 8, we get more trouble:
+-    # LookupError: pyproject.toml does not contain a tool.setuptools_scm section
+-    # LookupError: setuptools-scm was unable to detect version ...
+-    # We just remove all handling of "setuptools.finalize_distribution_options" entry points.
+-    class Distribution_no_finalize_distribution_options(Distribution):
+-        @staticmethod
+-        def _removed(ep):
+-            return True
+-
+-    dist = Distribution_no_finalize_distribution_options()
+-    dist.ext_modules = [ext]
+-    dist.include_dirs = includes
+-    buildcmd = dist.get_command_obj("build")
+-    buildcmd.build_base = build_dir
+-    buildcmd.build_lib = target_dir
+-
+-    try:
+-        # Capture errors from distutils and its child processes
+-        with open(os.path.join(target_dir, name + ".err"), 'w+') as errfile:
+-            try:
+-                # Redirect stderr to errfile.  We use the file descriptor
+-                # number "2" instead of "sys.stderr" because we really
+-                # want to redirect the messages from GCC. These are sent
+-                # to the actual stderr, regardless of what sys.stderr is.
+-                sys.stderr.flush()
+-                with redirection(2, errfile, close=False):
+-                    dist.run_command("build")
+-            finally:
+-                errfile.seek(0)
+-                distutils_messages = errfile.read()
+-    except Exception as msg:
+-        msg = str(msg) + "\n" + distutils_messages
+-        raise RuntimeError(msg.strip())
++    if os.name == 'nt':
++        from sage.misc._cython_windows import build
++        build(ext, includes, target_dir, verbose)
++    else:
++        # This emulates running "setup.py build" with the correct options
++        #
++        # setuptools plugins considered harmful:
++        # If build isolation is not in use and setuptools_scm is installed,
++        # then its file_finders entry point is invoked, which we don't need.
++        # And with setuptools_scm 8, we get more trouble:
++        # LookupError: pyproject.toml does not contain a tool.setuptools_scm section
++        # LookupError: setuptools-scm was unable to detect version ...
++        # We just remove all handling of "setuptools.finalize_distribution_options" entry points.
++        class Distribution_no_finalize_distribution_options(Distribution):
++            @staticmethod
++            def _removed(ep):
++                return True
++
++        dist = Distribution_no_finalize_distribution_options()
++        dist.ext_modules = [ext]
++        dist.include_dirs = includes
++        buildcmd = dist.get_command_obj("build")
++        buildcmd.build_base = build_dir
++        buildcmd.build_lib = target_dir
+ 
+-    if verbose >= 0:
+-        sys.stderr.write(distutils_messages)
+-        sys.stderr.flush()
++        try:
++            # Capture errors from distutils and its child processes
++            with open(os.path.join(target_dir, name + ".err"), 'w+') as errfile:
++                try:
++                    # Redirect stderr to errfile.  We use the file descriptor
++                    # number "2" instead of "sys.stderr" because we really
++                    # want to redirect the messages from GCC. These are sent
++                    # to the actual stderr, regardless of what sys.stderr is.
++                    sys.stderr.flush()
++                    with redirection(2, errfile, close=False):
++                        dist.run_command("build")
++                finally:
++                    errfile.seek(0)
++                    distutils_messages = errfile.read()
++        except Exception as msg:
++            msg = str(msg) + "\n" + distutils_messages
++            raise RuntimeError(msg.strip())
++
++        if verbose >= 0:
++            sys.stderr.write(distutils_messages)
++            sys.stderr.flush()
+ 
+     if create_local_so_file:
+         # Copy module to current directory
+@@ -628,7 +648,7 @@ def cython_import(filename, **kwds):
+ 
+     oldpath = sys.path
+     try:
+-        sys.path.append(build_dir)
++        sys.path = [*oldpath, build_dir]
+         return builtins.__import__(name)
+     except ModuleNotFoundError:
+         import importlib
+diff --git a/src/sage/misc/meson.build b/src/sage/misc/meson.build
+index a0e5a60eead13df0b3d8e868c007d5f927bf8a31..3e22fc813546d52371014f163d0ca3a78ab4a337 100644
+--- a/src/sage/misc/meson.build
++++ b/src/sage/misc/meson.build
+@@ -31,6 +31,7 @@ py.install_sources(
+   'constant_function.pyx',
+   'converting_dict.py',
+   'copying.py',
++  '_cython_windows.py',
+   'cython.py',
+   'cython_test.py',
+   'decorators.py',
+@@ -162,10 +163,6 @@ extension_data = {
+ }
+ 
+ foreach name, pyx : extension_data
+-  if is_windows and (name == 'sage_ostools')
+-    # Uses posix API
+-    continue
+-  endif
+   deps = [py_dep, gmp]
+   if name == 'binary_tree'
+     deps += [cysignals]
+diff --git a/src/sage/misc/sage_ostools.pyx b/src/sage/misc/sage_ostools.pyx
+index 375878a08c657107e11e762a16b3acbe8fef2f44..e32c6d6199ee23eee06ee5ee0226133d5e15b5b1 100644
+--- a/src/sage/misc/sage_ostools.pyx
++++ b/src/sage/misc/sage_ostools.pyx
+@@ -2,9 +2,6 @@
+ Miscellaneous operating system functions
+ """
+ 
+-from posix.unistd cimport dup, dup2, close
+-from cpython.exc cimport PyErr_SetFromErrno
+-
+ import os
+ import contextlib
+ 
+@@ -27,7 +24,8 @@ def have_program(program, path=None) -> bool:
+     EXAMPLES::
+ 
+         sage: from sage.misc.sage_ostools import have_program
+-        sage: have_program('ls')
++        sage: import os, sys
++        sage: have_program(sys.executable)
+         doctest:warning
+         ...
+         DeprecationWarning: have_program is deprecated; use shutil.which instead
+@@ -35,7 +33,7 @@ def have_program(program, path=None) -> bool:
+         True
+         sage: have_program('there_is_not_a_program_with_this_name')
+         False
+-        sage: have_program('sh', '/bin')
++        sage: have_program(os.path.basename(sys.executable), os.path.dirname(sys.executable))
+         True
+         sage: have_program('sage', '/there_is_not_a_path_with_this_name')
+         False
+@@ -46,6 +44,10 @@ def have_program(program, path=None) -> bool:
+     deprecation(32957, "have_program is deprecated; use shutil.which instead")
+     if path is None:
+         path = os.environ.get('PATH', "")
++    if os.name == 'nt':
++        # Respect PATHEXT (e.g. callers commonly omit the .exe extension).
++        from shutil import which
++        return which(program, path=path) is not None
+     for p in path.split(os.pathsep):
+         try:
+             if os.access(os.path.join(p, program), os.X_OK):
+@@ -183,7 +185,7 @@ cdef class redirection:
+ 
+         sage: import subprocess
+         sage: with redirection(sys.stdout, open(fn, 'w')):
+-        ....:     _ = subprocess.call(["echo", "hello world"])
++        ....:     _ = subprocess.call([sys.executable, "-c", "print('hello world')"])
+         sage: with open(fn) as f:
+         ....:     _ = sys.stdout.write(f.read())
+         hello world
+@@ -251,7 +253,7 @@ cdef class redirection:
+     """
+     cdef readonly source_file, dest_file
+     cdef readonly int source_fd, dest_fd, dup_source_fd
+-    cdef bint close_dest
++    cdef bint close_dest, source_inheritable
+ 
+     def __cinit__(self):
+         self.source_fd = -1
+@@ -285,15 +287,15 @@ cdef class redirection:
+ 
+         self.flush()
+ 
+-        dupsrc = dup(self.source_fd)
+-        if dupsrc == -1:
+-            PyErr_SetFromErrno(OSError)
+-        fd = dup2(self.dest_fd, self.source_fd)
+-        if fd == -1:
+-            try:
+-                PyErr_SetFromErrno(OSError)
+-            finally:
+-                close(dupsrc)
++        # CPython uses the Windows CRT's descriptor table and safely handles
++        # invalid descriptors on platforms with a fatal invalid-parameter hook.
++        self.source_inheritable = os.get_inheritable(self.source_fd)
++        dupsrc = os.dup(self.source_fd)
++        try:
++            os.dup2(self.dest_fd, self.source_fd)
++        except BaseException:
++            os.close(dupsrc)
++            raise
+         self.dup_source_fd = dupsrc
+         return self
+ 
+@@ -301,11 +303,11 @@ cdef class redirection:
+         try:
+             self.flush()
+         finally:
+-            fd = dup2(self.dup_source_fd, self.source_fd)
+-            if fd == -1:
+-                PyErr_SetFromErrno(OSError)
+-            close(self.dup_source_fd)
+-            self.dup_source_fd = -1
+-            if self.close_dest:
+-                self.dest_file.close()
+-                self.dest_fd = -1
++            try:
++                os.dup2(self.dup_source_fd, self.source_fd, inheritable=self.source_inheritable)
++            finally:
++                os.close(self.dup_source_fd)
++                self.dup_source_fd = -1
++                if self.close_dest:
++                    self.dest_file.close()
++                    self.dest_fd = -1

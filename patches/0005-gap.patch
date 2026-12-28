@@ -1,0 +1,14 @@
+diff --git a/src/sage/libs/gap/saved_workspace.py b/src/sage/libs/gap/saved_workspace.py
+index a327bb00ede1c529d1be574f737bbdc2b3e52cbc..ce5aa6ffa8ab086837f521ffea1375b0a9ec3dc9 100644
+--- a/src/sage/libs/gap/saved_workspace.py
++++ b/src/sage/libs/gap/saved_workspace.py
+@@ -71,6 +71,9 @@ def workspace(name='workspace'):
+         True
+     """
+     workspace = gap_workspace_file("libgap", name)
++    # Windows libgap uses zlib for binary workspace I/O. Other caches are pickles.
++    if os.name == 'nt' and name == 'workspace':
++        workspace += '.gz'
+     try:
+         workspace_mtime = os.path.getmtime(workspace)
+     except OSError:

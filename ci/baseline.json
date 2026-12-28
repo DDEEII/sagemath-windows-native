@@ -1,0 +1,8 @@
+{
+  "version": "11.0",
+  "commit": "592a6a7341d3063dfc135deed2946b029a629eb5",
+  "max_minor_step": 1,
+  "python_abi": "3.14",
+  "platform": "win_amd64",
+  "upstream": "https://github.com/sagemath/sage.git"
+}

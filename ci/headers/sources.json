@@ -1,0 +1,222 @@
+[
+  {
+    "package": "linbox",
+    "archive": "linbox-1.7.1.tar.gz",
+    "sha256": "a2b5f910a54a46fa75b03f38ad603cae1afa973c95455813d85cf72c27553bd8",
+    "bytes": 2305073,
+    "urls": [
+      "https://mirrors.mit.edu/sage/spkg/upstream/linbox/linbox-1.7.1.tar.gz",
+      "https://github.com/linbox-team/linbox/releases/download/v1.7.1/linbox-1.7.1.tar.gz"
+    ]
+  },
+  {
+    "package": "fflas_ffpack",
+    "archive": "fflas_ffpack-2.5.0+sage-2026-10-18.tar.gz",
+    "sha256": "139cd621a678cd43d206494e68b1b28bfa4f0f1ff790b85aeea77c770e1e9c8e",
+    "bytes": 1143662,
+    "urls": [
+      "https://mirrors.mit.edu/sage/spkg/upstream/fflas_ffpack/fflas_ffpack-2.5.0+sage-2026-10-18.tar.gz",
+      "https://github.com/dimpase/fflas-ffpack/releases/download/sage-2.5.0-2026-10-18/fflas_ffpack-2.5.0%2Bsage-2026-10-18.tar.gz"
+    ]
+  },
+  {
+    "package": "fplll",
+    "archive": "fplll-5.5.0.tar.gz",
+    "sha256": "f0af6bdd0ebd5871e87ff3ef7737cb5360b1e38181a4e5a8c1236f3476fec3b2",
+    "bytes": 2633527,
+    "urls": [
+      "https://mirrors.mit.edu/sage/spkg/upstream/fplll/fplll-5.5.0.tar.gz",
+      "https://github.com/fplll/fplll/releases/download/5.5.0/fplll-5.5.0.tar.gz"
+    ]
+  },
+  {
+    "package": "glpk",
+    "archive": "glpk-5.0.tar.bz2",
+    "sha256": "4a1013eebb50f728fc601bdd833b0b2870333c3b3e5a816eeba921d95bec6f15",
+    "bytes": 4132649,
+    "urls": [
+      "https://mirrors.mit.edu/sage/spkg/upstream/glpk/glpk-5.0.tar.bz2"
+    ]
+  },
+  {
+    "package": "iml",
+    "archive": "iml-1.0.4p2.tar.bz2",
+    "sha256": "220161bbe4b54b24fcffc6c9117c8c8c09f2f13a9e2351cc2ef0dbac33bd418a",
+    "bytes": 723130,
+    "urls": [
+      "https://mirrors.mit.edu/sage/spkg/upstream/iml/iml-1.0.4p2.tar.bz2"
+    ]
+  },
+  {
+    "package": "libbraiding",
+    "archive": "libbraiding-1.3.2-actually-1.3.2.tar.gz",
+    "sha256": "d43a32e7770d5c9a89ae489c5ac353da9610a761f76745382cf7612eab046ffd",
+    "bytes": 408498,
+    "urls": [
+      "https://mirrors.mit.edu/sage/spkg/upstream/libbraiding/libbraiding-1.3.2-actually-1.3.2.tar.gz",
+      "https://github.com/miguelmarco/libbraiding/releases/download/1.3.2/libbraiding-1.3.2.tar.gz"
+    ]
+  },
+  {
+    "package": "libhomfly",
+    "archive": "libhomfly-1.05.tar.gz",
+    "sha256": "371390bd4a18510e34829fcc3e8cebf916e52647515a5088dccffa56f8494919",
+    "bytes": 398904,
+    "urls": [
+      "https://mirrors.mit.edu/sage/spkg/upstream/libhomfly/libhomfly-1.05.tar.gz",
+      "https://github.com/miguelmarco/libhomfly/releases/download/1.05/libhomfly-1.05.tar.gz"
+    ]
+  },
+  {
+    "package": "lrcalc",
+    "archive": "liblrcalc-2.1.tar.gz",
+    "sha256": "996ac00e6ea8321ef09b34478f5379f613933c3254aeba624b6419b8afa5df57",
+    "bytes": 425484,
+    "urls": [
+      "https://mirrors.mit.edu/sage/spkg/upstream/lrcalc/liblrcalc-2.1.tar.gz",
+      "https://sites.math.rutgers.edu/~asbuch/lrcalc/lrcalc-2.1.tar.gz"
+    ]
+  },
+  {
+    "package": "cliquer",
+    "archive": "cliquer-1.23.tar.gz",
+    "sha256": "c1d7cc927b7efe76ff4f11e1f01bee473e37360fb54843b16b287e3ad161287b",
+    "bytes": 465158,
+    "urls": [
+      "https://mirrors.mit.edu/sage/spkg/upstream/cliquer/cliquer-1.23.tar.gz",
+      "https://github.com/dimpase/autocliquer/releases/download/v1.23/cliquer-1.23.tar.gz"
+    ]
+  },
+  {
+    "package": "rw",
+    "archive": "rw-0.10.tar.gz",
+    "sha256": "89a8ed364893ac1b70ab70a152e3e7db3cf348bb69098aa6dbb969639df927db",
+    "bytes": 355838,
+    "urls": [
+      "https://mirrors.mit.edu/sage/spkg/upstream/rw/rw-0.10.tar.gz",
+      "https://sourceforge.net/projects/rankwidth/files/rw-0.10.tar.gz"
+    ]
+  },
+  {
+    "package": "planarity",
+    "archive": "planarity-4.0.0.0.tar.gz",
+    "sha256": "df3c86c32fd37b801079aea7de67675efdef12ada557cbcaae821e81b8db438d",
+    "bytes": 536133,
+    "urls": [
+      "https://mirrors.mit.edu/sage/spkg/upstream/planarity/planarity-4.0.0.0.tar.gz",
+      "https://github.com/graph-algorithms/edge-addition-planarity-suite/releases/download/Version_4.0.0.0/planarity-4.0.0.0.tar.gz"
+    ]
+  },
+  {
+    "package": "lcalc",
+    "archive": "lcalc-2.2.2.tar.xz",
+    "sha256": "27a58d6862ccc2bed3dd487dc7284f6a688bc37639980e085baf1675a1f83980",
+    "bytes": 835956,
+    "urls": [
+      "https://mirrors.mit.edu/sage/spkg/upstream/lcalc/lcalc-2.2.2.tar.xz",
+      "https://gitlab.com/-/project/12934202/uploads/79611ba9b2a4ca214df935f43978e2de/lcalc-2.2.2.tar.xz"
+    ]
+  },
+  {
+    "package": "ecm",
+    "archive": "ecm-7.0.7.tar.gz",
+    "sha256": "0e8642ab03e8b0fcd9da63249ba0e870c4918fee8df87caf63eff9038176ab6e",
+    "bytes": 1001241,
+    "urls": [
+      "https://mirrors.mit.edu/sage/spkg/upstream/ecm/ecm-7.0.7.tar.gz",
+      "https://gitlab.inria.fr/-/project/24244/uploads/0cfe6c56d11fc01c98a193fabdbd015c/ecm-7.0.7.tar.gz"
+    ]
+  },
+  {
+    "package": "meataxe",
+    "archive": "shared_meataxe-1.0.3.tar.bz2",
+    "sha256": "3b2fe10d44379e8bc749e586449dfa0ccf993bbd30490d64a99645ca4884c4c3",
+    "bytes": 919430,
+    "urls": [
+      "https://mirrors.mit.edu/sage/spkg/upstream/meataxe/shared_meataxe-1.0.3.tar.bz2",
+      "https://github.com/simon-king-jena/SharedMeatAxe/releases/download/v1.0.3/shared_meataxe-1.0.3.tar.bz2"
+    ]
+  },
+  {
+    "package": "symmetrica",
+    "archive": "symmetrica-3.1.0.tar.xz",
+    "sha256": "2efc4b1d047c6fe036453882a20e906ca2bedecae888356c7626447db2b10fd3",
+    "bytes": 765568,
+    "urls": [
+      "https://mirrors.mit.edu/sage/spkg/upstream/symmetrica/symmetrica-3.1.0.tar.xz",
+      "https://github.com/sagemath/sage-package/releases/download/tars/symmetrica-3.1.0.tar.xz"
+    ]
+  },
+  {
+    "package": "gc",
+    "archive": "gc-8.2.12.tar.gz",
+    "sha256": "42e5194ad06ab6ffb806c83eb99c03462b495d979cda782f3c72c08af833cd4e",
+    "bytes": 1231996,
+    "urls": [
+      "https://mirrors.mit.edu/sage/spkg/upstream/gc/gc-8.2.12.tar.gz",
+      "https://github.com/bdwgc/bdwgc/releases/download/v8.2.12/gc-8.2.12.tar.gz"
+    ]
+  },
+  {
+    "package": "libatomic_ops",
+    "archive": "libatomic_ops-7.10.0.tar.gz",
+    "sha256": "0db3ebff755db170f65e74a64ec4511812e9ee3185c232eeffeacd274190dfb0",
+    "bytes": 543312,
+    "urls": [
+      "https://mirrors.mit.edu/sage/spkg/upstream/libatomic_ops/libatomic_ops-7.10.0.tar.gz",
+      "https://github.com/bdwgc/libatomic_ops/releases/download/v7.10.0/libatomic_ops-7.10.0.tar.gz"
+    ]
+  },
+  {
+    "package": "gap",
+    "archive": "gap-4.16.1-core.tar.gz",
+    "sha256": "b4433a540a2f746d14b1645a0e95b3d499afb180aa421ebfd62b427f2b0cf74f",
+    "bytes": 39077885,
+    "urls": [
+      "https://github.com/gap-system/gap/releases/download/v4.16.1/gap-4.16.1-core.tar.gz"
+    ],
+    "existing": "gap/gap-4.16.1-core.tar.gz"
+  },
+  {
+    "package": "pari",
+    "archive": "pari-2.17.1.tar.gz",
+    "sha256": "67ba6f3071233725258541e4f174b5efbc64c65ae5115bade9edfc45f1fde5dc",
+    "bytes": 5325234,
+    "urls": [
+      "https://mirrors.mit.edu/sage/spkg/upstream/pari/pari-2.17.1.tar.gz",
+      "https://pari.math.u-bordeaux.fr/pub/pari/OLD/2.17/pari-2.17.1.tar.gz"
+    ],
+    "existing": "pari_errors/cache/pari-2.17.1.tar.gz"
+  },
+  {
+    "package": "givaro",
+    "archive": "givaro-4.2.1.tar.gz",
+    "sha256": "feefb7445842ceb756f8bb13900d975b530551e488a2ae174bda7b636251de43",
+    "bytes": 1036238,
+    "urls": [
+      "https://github.com/linbox-team/givaro/releases/download/v4.2.1/givaro-4.2.1.tar.gz",
+      "https://mirrors.mit.edu/sage/spkg/upstream/givaro/givaro-4.2.1.tar.gz"
+    ],
+    "existing": "launcher/givaro-4.2.1.tar.gz"
+  },
+  {
+    "package": "highs",
+    "archive": "highspy-1.16.1.tar.gz",
+    "sha256": "09d0f85d61ca8b1caa0b7bcaa02e75a51d11aaa5ff789b9d19637a99db6c56d4",
+    "bytes": 1918802,
+    "urls": [
+      "https://files.pythonhosted.org/packages/9f/b1/040e791d2413db80fe232c090ccc3b95abf090818fff2cbd896f1353527c/highspy-1.16.1.tar.gz"
+    ],
+    "existing": "cvxpy/highspy-1.16.1.tar.gz"
+  },
+  {
+    "package": "coxeter3",
+    "archive": "coxeter.tar.bz2",
+    "sha256": "659e13317716148a70fee53c8555e494931b7820f41a1627f735c4c753ac1268",
+    "bytes": 205876,
+    "urls": [
+      "https://mirrors.mit.edu/sage/spkg/upstream/coxeter3/coxeter-8ac9c71723c8ca57a836d6381aed125261e44e9e.tar.bz2"
+    ],
+    "existing": "optional/coxeter.tar.bz2"
+  }
+]

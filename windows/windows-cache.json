@@ -1,0 +1,1256 @@
+{
+  "singular": {
+    "path": "ginac/Singular",
+    "commit": "fc93f43aefd9c6fa6a606ce46eb9f34864d8baee",
+    "url": "https://github.com/Singular/Singular.git",
+    "tag": "Release-4-4-1"
+  },
+  "archives": [
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-aom-3.15.3-1-any.pkg.tar.zst",
+      "sha256": "0fcdc93058a9b937e4f4faa0d6b03aa901c2ef568f5bb68ed88bd9c05a7a33f7",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-aom-3.15.3-1-any.pkg.tar.zst",
+      "bytes": 3800930
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-binutils-2.47-5-any.pkg.tar.zst",
+      "sha256": "5a7d1127df76c2a06e37659cee57b18a3e4a59b2714e71469aa90049831a667d",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-binutils-2.47-5-any.pkg.tar.zst",
+      "bytes": 6625711
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-boost-1.93.0-2-any.pkg.tar.zst",
+      "sha256": "f3c80ceae7e50d945aaa889843928c373aac75e44ece434022d7e42aeff604a2",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-boost-1.93.0-2-any.pkg.tar.zst",
+      "bytes": 23389576
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-boost-libs-1.93.0-2-any.pkg.tar.zst",
+      "sha256": "15ee44e83dac4e2e640bfc4c11252f7ff8d7fbea77b9acce99deb96f26c3db9e",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-boost-libs-1.93.0-2-any.pkg.tar.zst",
+      "bytes": 3045700
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-brotli-1.2.1-2-any.pkg.tar.zst",
+      "sha256": "bbb3902c8d814bb32e8dee71859ec8742f74ed94ef3e8d2da23518caf329e168",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-brotli-1.2.1-2-any.pkg.tar.zst",
+      "bytes": 522187
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-bzip2-1.0.8-4-any.pkg.tar.zst",
+      "sha256": "f03a2174034ddd2d96cecd34f617c5f8e2ef86c812b8d2bb3b8875257f2c8bfa",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-bzip2-1.0.8-4-any.pkg.tar.zst",
+      "bytes": 94396
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-ca-certificates-20261123-2-any.pkg.tar.zst",
+      "sha256": "115709532a5db44918bba5c9d02fe12773963d7a9ec86051c3b34f1e2cd3ec74",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-ca-certificates-20261123-2-any.pkg.tar.zst",
+      "bytes": 397210
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-cc-libs-16.2.0-9-any.pkg.tar.zst",
+      "sha256": "33b6ed4c8a3a43b89c63f41d6f0c03d5443f83d95a9259ea01eaa8478faba2b2",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-cc-libs-16.2.0-9-any.pkg.tar.zst",
+      "bytes": 2248
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-crt-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst",
+      "sha256": "70e07cad0db01e5f2d8a84a8c30df1704a7e9e470af3eb887d08cdb6648ef8a5",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-crt-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst",
+      "bytes": 7502882
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-crypto++-8.9.0-2-any.pkg.tar.zst",
+      "sha256": "34a524d2956926791a88f8fed87a0513dd2097c06325a111b241e9dc6da28193",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-crypto++-8.9.0-2-any.pkg.tar.zst",
+      "bytes": 3055114
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-cython-3.3.2-1-any.pkg.tar.zst",
+      "sha256": "f99baeeb1e9be8026dcb3b8ff6ca438cb783ee1eaf6e697c59a46e5d4e4c9934",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-cython-3.3.2-1-any.pkg.tar.zst",
+      "bytes": 4145360
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-dav1d-1.5.5-1-any.pkg.tar.zst",
+      "sha256": "9c52b6d0beb6f1b82107be11d7f98be5b8132b00c787949eba59d5cddc415b84",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-dav1d-1.5.5-1-any.pkg.tar.zst",
+      "bytes": 902194
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-expat-2.11.0-1-any.pkg.tar.zst",
+      "sha256": "7bdbb4069fa5540252e03dd91e4914278d1f3735514da7adf45396fba071e7a7",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-expat-2.11.0-1-any.pkg.tar.zst",
+      "bytes": 205658
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-flint-3.6.0-3-any.pkg.tar.zst",
+      "sha256": "f0d9ee145432bf393db5a3b20d93df0bfd97be123d50e1db653c9183ac0e59af",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-flint-3.6.0-3-any.pkg.tar.zst",
+      "bytes": 8820718
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-fontconfig-2.18.4-1-any.pkg.tar.zst",
+      "sha256": "27e97626d0c9198f4967a8256c98f3ed4f46ec82956dc671cbc2c1de631e45de",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-fontconfig-2.18.4-1-any.pkg.tar.zst",
+      "bytes": 301262
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-freetype-2.15.0-1-any.pkg.tar.zst",
+      "sha256": "a9a691f71d1a553099c54ca666e611abfb2b4ff08dae24f2a5af72e22a7e5feb",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-freetype-2.15.0-1-any.pkg.tar.zst",
+      "bytes": 640235
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-gcc-16.2.0-9-any.pkg.tar.zst",
+      "sha256": "6e76f9c6e221d5e00c3a61db8329ab8d12e0a1d2eb191f408815dc5b04f35be8",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-gcc-16.2.0-9-any.pkg.tar.zst",
+      "bytes": 69405483
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-gcc-fortran-16.2.0-9-any.pkg.tar.zst",
+      "sha256": "258c403202ebadff7f4f78e79c9546634027b241bc9f577f98ce5a4807aae252",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-gcc-fortran-16.2.0-9-any.pkg.tar.zst",
+      "bytes": 18068600
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-gcc-libs-16.2.0-9-any.pkg.tar.zst",
+      "sha256": "e5ce9589eb5adbc183ad2da989f162de35cb80906a28e5235ea61f6db96e9dc2",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-gcc-libs-16.2.0-9-any.pkg.tar.zst",
+      "bytes": 2252
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-gettext-runtime-1.0-2-any.pkg.tar.zst",
+      "sha256": "9d52ec4e0105073e8926d23a4343a049749c7a266981ca103194951d2c49040b",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-gettext-runtime-1.0-2-any.pkg.tar.zst",
+      "bytes": 487768
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-gf2x-1.3.0-1-any.pkg.tar.zst",
+      "sha256": "85505d4d018eabf8caae4e088e60c4583475f53fcc0963bea285aeaa9610c9e4",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-gf2x-1.3.0-1-any.pkg.tar.zst",
+      "bytes": 72694
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-giflib-6.1.3-2-any.pkg.tar.zst",
+      "sha256": "13454826342505ddff8f38e2646bb1ce70ad3356778a8a0142815e6e4ac2ec4e",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-giflib-6.1.3-2-any.pkg.tar.zst",
+      "bytes": 115045
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-glib2-2.90.3-2-any.pkg.tar.zst",
+      "sha256": "414ef2da91e960ca90d1d9ea3167ea57bb0135bfd174b3eda414369d5dd26518",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-glib2-2.90.3-2-any.pkg.tar.zst",
+      "bytes": 8289768
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-gmp-6.3.0-3-any.pkg.tar.zst",
+      "sha256": "c9b9a57e997e450ce420adc8878aac8a5625b918f40eba399a38b0d2cbc5aa91",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-gmp-6.3.0-3-any.pkg.tar.zst",
+      "bytes": 702295
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-graphite2-1.3.15-1-any.pkg.tar.zst",
+      "sha256": "34ca1f88bff10ef182a6b1c8e5622d5029f13b05748e361af13b552b422ea849",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-graphite2-1.3.15-1-any.pkg.tar.zst",
+      "bytes": 152553
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-gsl-2.9-1-any.pkg.tar.zst",
+      "sha256": "5c276090433fa1751313b60942033d0c2a107ef09a2b3ff9c53d3f88af39850d",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-gsl-2.9-1-any.pkg.tar.zst",
+      "bytes": 2434586
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-harfbuzz-15.2.0-3-any.pkg.tar.zst",
+      "sha256": "0d6a8f5154759e8f16c2ab7ec1b45905459d12a73a14db3ccdf23e21b4a7117f",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-harfbuzz-15.2.0-3-any.pkg.tar.zst",
+      "bytes": 5888693
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-headers-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst",
+      "sha256": "b4e4ac07e2985c7e9e8c2a2f012ab01bc868f2e7bf8e981d9fe24fffd2283468",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-headers-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst",
+      "bytes": 10027754
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-icu-79.1-1-any.pkg.tar.zst",
+      "sha256": "cad5bd462c47590c20431d6d4925ea1b4708be4f9fa491bafd91dbf927ca12f4",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-icu-79.1-1-any.pkg.tar.zst",
+      "bytes": 31262453
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-isl-0.28-1-any.pkg.tar.zst",
+      "sha256": "8594e01a253d5a72646c586cf5a1626c1b1c2be7c30060fe67abd9bebe3fe223",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-isl-0.28-1-any.pkg.tar.zst",
+      "bytes": 1540719
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-jbigkit-2.2-1-any.pkg.tar.zst",
+      "sha256": "19cca297cc393036972d6cef1c42e63271241a3334df4e573c980f05b2a825ad",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-jbigkit-2.2-1-any.pkg.tar.zst",
+      "bytes": 122602
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-kvazaar-2.3.2-1-any.pkg.tar.zst",
+      "sha256": "1f42ae66c7dd730a7ce8b93bd2fce4896e7b7bd46bb0d2b318c6dd55d5ae12ec",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-kvazaar-2.3.2-1-any.pkg.tar.zst",
+      "bytes": 360268
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-lcms2-2.20-1-any.pkg.tar.zst",
+      "sha256": "4e1d12047e72c63832f2b50c2fc87c7ec9d2e5a8bd40ce6e820ccbeedf2e7b8f",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-lcms2-2.20-1-any.pkg.tar.zst",
+      "bytes": 400105
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-lerc-4.3.1-1-any.pkg.tar.zst",
+      "sha256": "80336f65b73bf6eaa3e84581dc1ddfce8b6bdba2f53031c128bb764501bf9ed0",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-lerc-4.3.1-1-any.pkg.tar.zst",
+      "bytes": 376388
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-libatomic-16.2.0-9-any.pkg.tar.zst",
+      "sha256": "3ad72a00b7f5e64d062f37176f4c18a433e3ebe405686f7ab13aa7a49085a757",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libatomic-16.2.0-9-any.pkg.tar.zst",
+      "bytes": 40226
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-libavif-1.4.2-2-any.pkg.tar.zst",
+      "sha256": "61c5a3c3c24905a4d4b726c209a19660b7e69bb7d91ffdd5ac4aa501f26aa2b3",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libavif-1.4.2-2-any.pkg.tar.zst",
+      "bytes": 431486
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-libde265-1.1.3-2-any.pkg.tar.zst",
+      "sha256": "9efc7394d7f4afab0cafa00b85df7d36587d1568fc73a827affea5c681cd565a",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libde265-1.1.3-2-any.pkg.tar.zst",
+      "bytes": 495680
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-libdeflate-1.27-1-any.pkg.tar.zst",
+      "sha256": "eb22af2c0fa5c4873073fbc5f3741cc153a494d9e39fbadf33f0d8983f69bbe4",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libdeflate-1.27-1-any.pkg.tar.zst",
+      "bytes": 98620
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-libffi-3.8.3-1-any.pkg.tar.zst",
+      "sha256": "b34142533d04a900377450afd19f634a520cb2bd22d44ab42bdd6de4c35191f5",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libffi-3.8.3-1-any.pkg.tar.zst",
+      "bytes": 55126
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-libgcc-16.2.0-9-any.pkg.tar.zst",
+      "sha256": "26166b44c58f27b1425f58ef7d774dde170716cf1b2e4efd37e827a96e6fe8c7",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libgcc-16.2.0-9-any.pkg.tar.zst",
+      "bytes": 89151
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-libgd-2.3.3-2-any.pkg.tar.zst",
+      "sha256": "ed89cd254ebf703782f988c17c94b0ebe6f8e8ef98770c88cff62b0d1cdfbf64",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libgd-2.3.3-2-any.pkg.tar.zst",
+      "bytes": 294317
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-libgfortran-16.2.0-9-any.pkg.tar.zst",
+      "sha256": "9b42b96a5d11797d26d1cb137f30168078c47da67a8cdaf6f925a5dbd90e072c",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libgfortran-16.2.0-9-any.pkg.tar.zst",
+      "bytes": 2435425
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-libgomp-16.2.0-9-any.pkg.tar.zst",
+      "sha256": "39bbd5f3894f7556cd6aefe9a4e7cd1f7c41b8f754a3bf7b5e6106cc29df4603",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libgomp-16.2.0-9-any.pkg.tar.zst",
+      "bytes": 367104
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-libheif-1.23.7-3-any.pkg.tar.zst",
+      "sha256": "d64a71bca022d9b3c8124af5873bb883170a52e6eb18c68473e3b266ac0806f6",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libheif-1.23.7-3-any.pkg.tar.zst",
+      "bytes": 1412193
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-libiconv-1.19.1-1-any.pkg.tar.zst",
+      "sha256": "8a45dc317a285a036bddd79e01505d67b79e44ff49fc3f6e7177a5ea98d098cf",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libiconv-1.19.1-1-any.pkg.tar.zst",
+      "bytes": 742799
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-libimagequant-4.4.1-1-any.pkg.tar.zst",
+      "sha256": "8966b692f5cc1b7c2f97ca045075334d4972eefcb03832b6723e1bbe8e5f79e7",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libimagequant-4.4.1-1-any.pkg.tar.zst",
+      "bytes": 2015022
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-libjpeg-turbo-3.2.2-1-any.pkg.tar.zst",
+      "sha256": "9506260ab33fe5dcee87ae6832d8308f5978863ca968a2fdc6f8c5ceec434953",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libjpeg-turbo-3.2.2-1-any.pkg.tar.zst",
+      "bytes": 1363440
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-libpng-1.6.59-2-any.pkg.tar.zst",
+      "sha256": "6cc296f5029220e1a226c4bc50294212b20ab8fcabeb00b5a002667f4a882edc",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libpng-1.6.59-2-any.pkg.tar.zst",
+      "bytes": 401066
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-libquadmath-16.2.0-9-any.pkg.tar.zst",
+      "sha256": "43039a0731041250410d643e546def6451283a63e56bf0020148ff7798b8ff50",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libquadmath-16.2.0-9-any.pkg.tar.zst",
+      "bytes": 288816
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-libstdc++-16.2.0-9-any.pkg.tar.zst",
+      "sha256": "a5f84e7ef4c3509d92ece3600c8bea4330a4d49ca85050391e51d24205c21005",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libstdc++-16.2.0-9-any.pkg.tar.zst",
+      "bytes": 959666
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-libsystre-1.0.2-3-any.pkg.tar.zst",
+      "sha256": "62f564b1395d4862db1599b77f6588c32de5c80936845751cf369b31eee1560b",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libsystre-1.0.2-3-any.pkg.tar.zst",
+      "bytes": 8603
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-libtasn1-4.21.0-3-any.pkg.tar.zst",
+      "sha256": "ca557f0918d4820252dfc7f3a9e62348648aa69c938fab3122fe653b90c29002",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libtasn1-4.21.0-3-any.pkg.tar.zst",
+      "bytes": 222151
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-libtiff-4.7.2-3-any.pkg.tar.zst",
+      "sha256": "cf201e11d006dac52dd20dd57fdef7fd5d03b3e4183735abc157537bf85492be",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libtiff-4.7.2-3-any.pkg.tar.zst",
+      "bytes": 965452
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-libtre-0.9.0-2-any.pkg.tar.zst",
+      "sha256": "d50f22545c50d7c0cd584474bba83f0c7a2cd8aab1aed1ad6c1f9c6452f3c4fc",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libtre-0.9.0-2-any.pkg.tar.zst",
+      "bytes": 82227
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-libwebp-1.6.0-1-any.pkg.tar.zst",
+      "sha256": "34ff8396c403d484c8777ad49ad0fc06dfb94fadf6f14bcf84d50c45bc6fd17e",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libwebp-1.6.0-1-any.pkg.tar.zst",
+      "bytes": 623411
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-libwinpthread-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst",
+      "sha256": "521ff237e112e56378d0a29457e88dabdccc1d8d1718d26cd813ab22e25ea875",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libwinpthread-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst",
+      "bytes": 39344
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-libx264-0.165.r3222.b35605a-3-any.pkg.tar.zst",
+      "sha256": "10d3817153fc05832643ebc5da9aec940b4ae2d9dadb6643ac3c282985880434",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libx264-0.165.r3222.b35605a-3-any.pkg.tar.zst",
+      "bytes": 819270
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-libxml2-2.15.4-3-any.pkg.tar.zst",
+      "sha256": "e774c85139c004ce9b4085474d6b3450526c718d2e8c555a87e47adc11f376b1",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libxml2-2.15.4-3-any.pkg.tar.zst",
+      "bytes": 1003188
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-libyuv-1924.r2921.644251f25-2-any.pkg.tar.zst",
+      "sha256": "3016e0f97bf38313bb336447739f636c8622fc0ca2236fe48e3f6cd662ef56cb",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libyuv-1924.r2921.644251f25-2-any.pkg.tar.zst",
+      "bytes": 552897
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-m4ri-20260122-1-any.pkg.tar.zst",
+      "sha256": "f8975afb0ad9073d7e0e545a9a48e8f46b944167af955a7ea9d5a368f2e98639",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-m4ri-20260122-1-any.pkg.tar.zst",
+      "bytes": 172863
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-m4rie-20250128-2-any.pkg.tar.zst",
+      "sha256": "b99594ed0f29e0dffb64ce2e7180db36875976be22ec4eaeda43aa4791f0f604",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-m4rie-20250128-2-any.pkg.tar.zst",
+      "bytes": 213720
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-make-4.4.1-7-any.pkg.tar.zst",
+      "sha256": "a8ffdb9a26f00276c809bf3e987068e3eb9fba588548e41fd9113b97ca6748a0",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-make-4.4.1-7-any.pkg.tar.zst",
+      "bytes": 127743
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-mpc-1.4.1-1-any.pkg.tar.zst",
+      "sha256": "f06556e811c711ce91609484e31d358e4f495811ba29813bf2284a3b236d82ce",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-mpc-1.4.1-1-any.pkg.tar.zst",
+      "bytes": 139585
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-mpdecimal-4.0.1-3-any.pkg.tar.zst",
+      "sha256": "abf25c3869ba5e5bc3b69fdeb6cd49b060fc1a64d0d2de10918adeae9630a68d",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-mpdecimal-4.0.1-3-any.pkg.tar.zst",
+      "bytes": 158639
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-mpfi-1.5.4-2-any.pkg.tar.zst",
+      "sha256": "a7e304112f48e43d439258bfa2654558ac7c9400d45c3c0d766c7a3946ed03e9",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-mpfi-1.5.4-2-any.pkg.tar.zst",
+      "bytes": 86936
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-mpfr-4.2.2-5-any.pkg.tar.zst",
+      "sha256": "54a8730cade5b615ad4c8dd8eb7eb3e064d69ad830b047f6b31c5e8c7d7b30ff",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-mpfr-4.2.2-5-any.pkg.tar.zst",
+      "bytes": 683278
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-ncurses-6.6-5-any.pkg.tar.zst",
+      "sha256": "1b06207bdd4fb14f9d227775d29527ffc06bb75d7457a4796e00c6480677c432",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-ncurses-6.6-5-any.pkg.tar.zst",
+      "bytes": 1600511
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-ntl-11.6.0-4-any.pkg.tar.zst",
+      "sha256": "00a0fd2e1265a0344a2ca774c8cd29218fd3e2cfcd6f51c832f385783eb62333",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-ntl-11.6.0-4-any.pkg.tar.zst",
+      "bytes": 1608703
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-openblas-0.3.34-1-any.pkg.tar.zst",
+      "sha256": "d9e14c9440d9aa70b6d09cdf0b8117995d181ced9c3d233ad7b62a907982add5",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-openblas-0.3.34-1-any.pkg.tar.zst",
+      "bytes": 12269481
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-openh264-2.7.0-1-any.pkg.tar.zst",
+      "sha256": "e73f2c6dc5afdb69d98da8ca89d494f606e5f5b01768071132dab8f02950cfae",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-openh264-2.7.0-1-any.pkg.tar.zst",
+      "bytes": 573582
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-openjpeg2-2.5.4-2-any.pkg.tar.zst",
+      "sha256": "2a4c148052b6f8e47abe5e98b29fd8942e2e3c17722ff00f172b1630897a10b9",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-openjpeg2-2.5.4-2-any.pkg.tar.zst",
+      "bytes": 454223
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-openjph-0.33.0-1-any.pkg.tar.zst",
+      "sha256": "e060960d5d8b15276b42589726bcb1c9db36d566956d9645dfbe67380ad0386a",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-openjph-0.33.0-1-any.pkg.tar.zst",
+      "bytes": 378960
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-openssl-4.1.1-3-any.pkg.tar.zst",
+      "sha256": "1359ca71bb15cabd8104a0421eaf88af72e3fbaec56c8789fcb28678908e9a12",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-openssl-4.1.1-3-any.pkg.tar.zst",
+      "bytes": 12546342
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-p11-kit-0.26.6-2-any.pkg.tar.zst",
+      "sha256": "738c274728daceb25dcee55d9ac868f15a92c036cd1c94e06fa733e9b8e2a552",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-p11-kit-0.26.6-2-any.pkg.tar.zst",
+      "bytes": 853428
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-pcre2-10.50-2-any.pkg.tar.zst",
+      "sha256": "27d024ddb232d43f899f7f0e858a27606d4948b97b206d9cd1046b0bffc3e9c2",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-pcre2-10.50-2-any.pkg.tar.zst",
+      "bytes": 2503111
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-pkgconf-1~3.0.11-3-any.pkg.tar.zst",
+      "sha256": "746cf62924771fb14891f44c94610f0ab1f373f0419fd02fb0036467d9a73137",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-pkgconf-1~3.0.11-3-any.pkg.tar.zst",
+      "bytes": 173451
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-python-3.14.11-1-any.pkg.tar.zst",
+      "sha256": "3c41029e2900ec9336025b83d4fbe6bdddf94e84079edb11bb04d4369711ca43",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-3.14.11-1-any.pkg.tar.zst",
+      "bytes": 35791014
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-python-cysignals-1.13.1-1-any.pkg.tar.zst",
+      "sha256": "f14397aee6f663ed266bcb89ba252f8cf9338a6534c60be84cd2e9dbc6ebcdcf",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-cysignals-1.13.1-1-any.pkg.tar.zst",
+      "bytes": 76095
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-python-distlib-0.4.5-2-any.pkg.tar.zst",
+      "sha256": "4ea5249faaec8082495edd041cb6a2e5103c383558b0a40d3a8fc27c0dc722d3",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-distlib-0.4.5-2-any.pkg.tar.zst",
+      "bytes": 494394
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-python-gmpy2-2.3.2-1-any.pkg.tar.zst",
+      "sha256": "bbffbb495ac5a809c5af61c873785c2ab58f32da39ed0716ae2e31cee3f027fb",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-gmpy2-2.3.2-1-any.pkg.tar.zst",
+      "bytes": 246468
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-python-memory-allocator-0.1.4-3-any.pkg.tar.zst",
+      "sha256": "ec9ec9e1509d963c1fbf3993ab7aeebb7fb507eaddb0fd8117f8e28334d21d1c",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-memory-allocator-0.1.4-3-any.pkg.tar.zst",
+      "bytes": 59740
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-python-pip-26.3.1-1-any.pkg.tar.zst",
+      "sha256": "1b8239b949a58106ee9036757f45e8ffdc69527d8588a8bc40456984da67aa72",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-pip-26.3.1-1-any.pkg.tar.zst",
+      "bytes": 3519295
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-python-setuptools-84.2.1-2-any.pkg.tar.zst",
+      "sha256": "95ec2bc48fecce5fee0375e0c9200b194d950c4fecab2d13c27f88adf9cdd2a0",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-setuptools-84.2.1-2-any.pkg.tar.zst",
+      "bytes": 1923558
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-rav1e-0.8.1-1-any.pkg.tar.zst",
+      "sha256": "00a03a734f96f66405ad79bae2ffb1c5cf2b050ef90a4ffa508ddbfdb64c0fb1",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-rav1e-0.8.1-1-any.pkg.tar.zst",
+      "bytes": 2450140
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-sdl2-compat-2.32.76-1-any.pkg.tar.zst",
+      "sha256": "680a43d259d4415856ea6798104d3da511038d34ff52dfafb09119882a4927f0",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-sdl2-compat-2.32.76-1-any.pkg.tar.zst",
+      "bytes": 2866088
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-sdl3-3.4.22-1-any.pkg.tar.zst",
+      "sha256": "88f52d2cee6fd5aaa91a3389ba974e0fe089005d5f8bd36867997ca59f1cfa81",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-sdl3-3.4.22-1-any.pkg.tar.zst",
+      "bytes": 2498338
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-sqlite-3.55.0-1-any.pkg.tar.zst",
+      "sha256": "ac1a654ae3960c515bde4d9c474422847436dd13f09710e521bffb39bae27423",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-sqlite-3.55.0-1-any.pkg.tar.zst",
+      "bytes": 6696927
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-svt-av1-4.3.1-1-any.pkg.tar.zst",
+      "sha256": "ee06ad6b0d5bd4539ed7404fb2adb307e8323e50cb2387d33bb394268945335d",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-svt-av1-4.3.1-1-any.pkg.tar.zst",
+      "bytes": 7328491
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-tcl-8.6.18-1-any.pkg.tar.zst",
+      "sha256": "0c3a50ea5be8c5190e58a1fdc46c09f8113ad1b855745875646b7a78a02215df",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-tcl-8.6.18-1-any.pkg.tar.zst",
+      "bytes": 2805892
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-tk-8.6.18-1-any.pkg.tar.zst",
+      "sha256": "bfa011886032962833ddc93ae9b508798ec56625b9093cc6d0ff5c95507c79c6",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-tk-8.6.18-1-any.pkg.tar.zst",
+      "bytes": 2122449
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-tzdata-2026f-1-any.pkg.tar.zst",
+      "sha256": "dd8af2f770b3241d8c299343c12cd4d7e3b94c47195608158d28788a01575323",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-tzdata-2026f-1-any.pkg.tar.zst",
+      "bytes": 225917
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-vulkan-loader-1~1.4.370.0-1-any.pkg.tar.zst",
+      "sha256": "da83d84bfc81bc2399eb5e0b7f3db3a83a713f6cd079738dd2e2c3d14a771393",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-vulkan-loader-1~1.4.370.0-1-any.pkg.tar.zst",
+      "bytes": 256244
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-windows-default-manifest-20260815-2-any.pkg.tar.zst",
+      "sha256": "89628e74280d03c8a49e6addebc1b7a9ead85629754f0fb7df36d66dcc035730",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-windows-default-manifest-20260815-2-any.pkg.tar.zst",
+      "bytes": 2645
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-wineditline-2.208-1-any.pkg.tar.zst",
+      "sha256": "b07b34de1669e16cfd6743691914f5a66ad4013500bbf0e4c7a7644046ae7b1c",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-wineditline-2.208-1-any.pkg.tar.zst",
+      "bytes": 61123
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-winpthreads-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst",
+      "sha256": "69f8c86b48ef19de90537423be321ce315bb0342213532b448330a48d1408f79",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-winpthreads-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst",
+      "bytes": 56022
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-x265-4.4-1-any.pkg.tar.zst",
+      "sha256": "1ad04233ceaed4d46a4047ad0c81ea06bf4016ad487f6c3a3e39c60f18ba3721",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-x265-4.4-1-any.pkg.tar.zst",
+      "bytes": 13212307
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-xpm-nox-4.2.0-9-any.pkg.tar.zst",
+      "sha256": "043705be239767b9bb2cc8de3acf443cb62ab564c506d4b2a987de7b7222fb44",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-xpm-nox-4.2.0-9-any.pkg.tar.zst",
+      "bytes": 78585
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-xz-5.8.5-1-any.pkg.tar.zst",
+      "sha256": "7e4c5483916e2e8419c0804a570ddc1cf1e437f4ec88e245d8c4ebad8e30102d",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-xz-5.8.5-1-any.pkg.tar.zst",
+      "bytes": 1136875
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-zlib-1.4-3-any.pkg.tar.zst",
+      "sha256": "6fdf77245cf360cb487e5494178092fc6108fdc6271f8c058af84cf679be9356",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-zlib-1.4-3-any.pkg.tar.zst",
+      "bytes": 924740
+    },
+    {
+      "stage": "bootstrap",
+      "path": "ucrt/cache/mingw-w64-ucrt-x86_64-zstd-1.6.0-1-any.pkg.tar.zst",
+      "sha256": "d3595d9ea9f2f8dc40c497c7386a4a666479833d9b46cc3a4ea8b70cf524e0e5",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-zstd-1.6.0-1-any.pkg.tar.zst",
+      "bytes": 564732
+    },
+    {
+      "stage": "runtime",
+      "path": "native.7z",
+      "sha256": "2aefc852ae6a127138e5f5ca0bef27b1fa411922f3b8562e6af763143a20e6d3",
+      "url": "https://github.com/liyiliuxingyu/sagemath-windows-build/releases/download/mingw64-sage-11.0rc0-2026-12-16/SageMath-11.0.rc0-win64-portable.7z",
+      "bytes": 1258558451
+    },
+    {
+      "stage": "compile",
+      "path": "graphs/cache/mingw-w64-ucrt-x86_64-bliss-0.77.r17.g104c138-1-any.pkg.tar.zst",
+      "sha256": "c4b8808ffd27d6fae789487b580889024f5db064f933df13855d3bb7ee95555b",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-bliss-0.77.r17.g104c138-1-any.pkg.tar.zst",
+      "bytes": 140039
+    },
+    {
+      "stage": "compile",
+      "path": "graphs/cache/mingw-w64-ucrt-x86_64-mcqd-1.0.0-1-any.pkg.tar.zst",
+      "sha256": "fda1304bcc375cdea8a179a525b3f75d4606d2bd839254ea535c7d3f30e0713f",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-mcqd-1.0.0-1-any.pkg.tar.zst",
+      "bytes": 52937
+    },
+    {
+      "stage": "compile",
+      "path": "graphs/cache/mingw-w64-ucrt-x86_64-treedec-0.9.3-3-any.pkg.tar.zst",
+      "sha256": "d36bcd61b5869939992718eacbab6655244270be05a172df1c6ecafc92fb9a71",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-treedec-0.9.3-3-any.pkg.tar.zst",
+      "bytes": 244771
+    },
+    {
+      "stage": "compile",
+      "path": "graphs/nauty/cache/mingw-w64-ucrt-x86_64-nauty-2.9.3-1-any.pkg.tar.zst",
+      "sha256": "22e049c343759ed77a5159cae7aeee8a487bde95f0c906fcd467e81012710d8f",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-nauty-2.9.3-1-any.pkg.tar.zst",
+      "bytes": 1314784
+    },
+    {
+      "stage": "compile",
+      "path": "graphs/nauty/cache/mingw-w64-ucrt-x86_64-buckygen-1.1-1-any.pkg.tar.zst",
+      "sha256": "8569083d0ee6d217566f874c566b2bc5cac6bf58a9245397462cffa60f2df73a",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-buckygen-1.1-1-any.pkg.tar.zst",
+      "bytes": 143090
+    },
+    {
+      "stage": "compile",
+      "path": "graphs/nauty/cache/mingw-w64-ucrt-x86_64-benzene-20130630-1-any.pkg.tar.zst",
+      "sha256": "a6ae4f508746799ed6b264673c32157f23183d8267185423ccf7152f901c1953",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-benzene-20130630-1-any.pkg.tar.zst",
+      "bytes": 45828
+    },
+    {
+      "stage": "compile",
+      "path": "graphs/nauty/cache/mingw-w64-ucrt-x86_64-plantri-5.8-1-any.pkg.tar.zst",
+      "sha256": "44b3d62f03182c93f78aae7188da5203398672111f83f137429838c1e164eeb9",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-plantri-5.8-1-any.pkg.tar.zst",
+      "bytes": 215470
+    },
+    {
+      "stage": "compile",
+      "path": "graphs/nauty/cache/plantri58.tar.gz",
+      "sha256": "e78a944116fec9f2c9f5e484206276cc2b0043bae803e9815f4b2683614629b8",
+      "url": "https://users.cecs.anu.edu.au/~bdm/plantri/plantri58.tar.gz",
+      "bytes": 228408
+    },
+    {
+      "stage": "compile",
+      "path": "graphs/nauty/cache/buckygen-1.1.zip",
+      "sha256": "c151b33078913bed7f72977821d246c6dda5e01b64a53d963b5f95b65852e634",
+      "url": "https://caagt.ugent.be/buckygen/buckygen-1.1.zip",
+      "bytes": 88970
+    },
+    {
+      "stage": "compile",
+      "path": "graphs/nauty/cache/nauty2_9_3.tar.gz",
+      "sha256": "9fc4edae04f88a0f5883985be3b39cf7f898fd6cc96e96b9ee25452743cc1b5b",
+      "url": "https://pallini.di.uniroma1.it/nauty2_9_3.tar.gz",
+      "bytes": 5496724
+    },
+    {
+      "stage": "compile",
+      "path": "launcher/givaro-4.2.1.tar.gz",
+      "sha256": "feefb7445842ceb756f8bb13900d975b530551e488a2ae174bda7b636251de43",
+      "url": "https://github.com/linbox-team/givaro/releases/download/v4.2.1/givaro-4.2.1.tar.gz",
+      "bytes": 1036238
+    },
+    {
+      "stage": "compile",
+      "path": "pari_errors/cache/pari-2.17.1.tar.gz",
+      "sha256": "67ba6f3071233725258541e4f174b5efbc64c65ae5115bade9edfc45f1fde5dc",
+      "url": "https://pari.math.u-bordeaux.fr/pub/pari/unix/pari-2.17.1.tar.gz",
+      "bytes": 5325234
+    },
+    {
+      "stage": "compile",
+      "path": "pari_errors/cache/cypari2-2.2.9.tar.gz",
+      "sha256": "92f5af711fc070fec84fde8a425167005a83e0ea07686c36c4d2ac8cafe089cf",
+      "url": "https://files.pythonhosted.org/packages/source/c/cypari2/cypari2-2.2.9.tar.gz",
+      "bytes": 708676
+    },
+    {
+      "stage": "compile",
+      "path": "pbori/brial-1.2.15.tar.bz2",
+      "sha256": "1d0e7de01b1b60ad892dee6c02503f5932e2ed211f3f8dbdf1a3216c696ef201",
+      "url": "https://github.com/BRiAl/BRiAl/releases/download/1.2.15/brial-1.2.15.tar.bz2",
+      "bytes": 1199316
+    },
+    {
+      "stage": "compile",
+      "path": "eclib/eclib-20250627.tar.bz2",
+      "sha256": "b88d4b52612e491c5415946d9e35f2062ca1015ee7fbbe0b61f158fa74cb4bc9",
+      "url": "https://github.com/JohnCremona/eclib/releases/download/20250627/eclib-20250627.tar.bz2",
+      "bytes": 973590
+    },
+    {
+      "stage": "compile",
+      "path": "optional/sirocco.tar.zst",
+      "sha256": "27f65709528809ed7205b710a11bfc866da1d7ab881025f002ff41182a403830",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-sirocco-2.1.1-1-any.pkg.tar.zst",
+      "bytes": 131633
+    },
+    {
+      "stage": "compile",
+      "path": "optional/coxeter.tar.bz2",
+      "sha256": "659e13317716148a70fee53c8555e494931b7820f41a1627f735c4c753ac1268",
+      "url": "https://mirrors.mit.edu/sage/spkg/upstream/coxeter3/coxeter-8ac9c71723c8ca57a836d6381aed125261e44e9e.tar.bz2",
+      "bytes": 205876
+    },
+    {
+      "stage": "compile",
+      "path": "spawn/pari-2.17.3-ha074758_0_single.conda",
+      "sha256": "747d39765fb6d2f7f45ace02b295177680c727901ca21be4cc2298c80822022e",
+      "url": "https://conda.anaconda.org/conda-forge/win-64/pari-2.17.3-ha074758_0_single.conda",
+      "bytes": 64510043
+    },
+    {
+      "stage": "compile",
+      "path": "meataxe/mingw-w64-ucrt-x86_64-shared_meataxe-1.0.3-1-any.pkg.tar.zst",
+      "sha256": "f1db051a89950c207595cb479dc6b39e5a544e7016615bf7735d36fe7086d5fe",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-shared_meataxe-1.0.3-1-any.pkg.tar.zst",
+      "bytes": 1281328
+    },
+    {
+      "stage": "compile",
+      "path": "scip/pyscipopt-6.4.0-cp314-cp314-win_amd64.whl",
+      "sha256": "138944c8e94b5b1773576d87053b7d5dfeb0924fa871b14d7e5c562fbacc1fb6",
+      "url": "https://files.pythonhosted.org/packages/7c/76/edefd67ba07ffc886642720e7946b353424c24e262e6af18fca50d756fba/pyscipopt-6.4.0-cp314-cp314-win_amd64.whl",
+      "bytes": 52969733
+    },
+    {
+      "stage": "compile",
+      "path": "scip/pyscipopt-6.4.0.tar.gz",
+      "sha256": "54cb851d5be5eeab9b965f473fbaa0b7ea4f73eeeb5b40144094a175b0df858f",
+      "url": "https://files.pythonhosted.org/packages/79/47/126c6d6766aa05cd619fc96d97f151f786bb6215774502359a77875b0f60/pyscipopt-6.4.0.tar.gz",
+      "bytes": 1991029
+    },
+    {
+      "stage": "compile",
+      "path": "scip/scip-10.1.1.tar.gz",
+      "sha256": "e766826408f2a653b67943804914429c2ac883a68e1a014d6aef3bf755433599",
+      "url": "https://codeload.github.com/scipopt/scip/tar.gz/refs/tags/v10.1.1",
+      "bytes": 11455938
+    },
+    {
+      "stage": "compile",
+      "path": "scip/mingw-w64-ucrt-x86_64-python-numpy-2.5.5-1-any.pkg.tar.zst",
+      "sha256": "a78a71e2c1c105df94e4e1da58faeadbc3249210ef96b9ef5edd36eb24c7edaa",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-numpy-2.5.5-1-any.pkg.tar.zst",
+      "bytes": 8468424
+    },
+    {
+      "stage": "compile",
+      "path": "scip/vc14_runtime-14.52.37029-h0e191be_46.conda",
+      "sha256": "8291fefd950b3cab8770327ce3db243bb9c6cbe9a4fb9e635dd260bb2bb514d7",
+      "url": "https://conda.anaconda.org/conda-forge/win-64/vc14_runtime-14.52.37029-h0e191be_46.conda",
+      "bytes": 836967
+    },
+    {
+      "stage": "compile",
+      "path": "cvxpy/cvxpy-1.8.2.tar.gz",
+      "sha256": "c75489ebf09d1bd21c009b410f4e2fafe5b1704c1e46c45b1346f09e9f925974",
+      "url": "https://files.pythonhosted.org/packages/6c/bf/3f95436c901614a10b53d091f4c2a4e821f8067ca745231ae4bd3494ef30/cvxpy-1.8.2.tar.gz",
+      "bytes": 1766048
+    },
+    {
+      "stage": "compile",
+      "path": "cvxpy/clarabel-0.11.1-cp39-abi3-win_amd64.whl",
+      "sha256": "557d5148a4377ae1980b65d00605ae870a8f34f95f0f6a41e04aa6d3edf67148",
+      "url": "https://files.pythonhosted.org/packages/41/e6/4eee3062088c221e5a18b054e51c69f616e0bb0dc1b0a1a5e0fe90dfa18e/clarabel-0.11.1-cp39-abi3-win_amd64.whl",
+      "bytes": 887310
+    },
+    {
+      "stage": "compile",
+      "path": "cvxpy/scs-3.2.11.tar.gz",
+      "sha256": "2a5455cf2093d07f84f2f848c199faed52e79cdb3a11fe250b5622b6bbac4913",
+      "url": "https://files.pythonhosted.org/packages/9e/59/5cb7f9612a5a3ff6efd4ab2d899902a536cc5974a7edb589084c5577291c/scs-3.2.11.tar.gz",
+      "bytes": 1691825
+    },
+    {
+      "stage": "compile",
+      "path": "cvxpy/osqp-1.1.1-cp314-cp314-win_amd64.whl",
+      "sha256": "514b2e1d14b5bad9a91ff4dbcbad8da75ef4fb5eee18864e0bbbb620fc6dbcd7",
+      "url": "https://files.pythonhosted.org/packages/8a/c4/d6c1d030b6df9233ee5b50d32fcb6a8c720891d88f674810f934a380bc93/osqp-1.1.1-cp314-cp314-win_amd64.whl",
+      "bytes": 316454
+    },
+    {
+      "stage": "compile",
+      "path": "cvxpy/osqp-1.1.1.tar.gz",
+      "sha256": "1719e6a88f2ec2bd5dab06131331d1433152fb222372832727d9eb5604d7acf4",
+      "url": "https://files.pythonhosted.org/packages/df/09/fb28f57d6eba067fbb6c941c9136f8d2e41b3d4fd4ddac643cf734210085/osqp-1.1.1.tar.gz",
+      "bytes": 57059
+    },
+    {
+      "stage": "compile",
+      "path": "cvxpy/ecos-2.0.14.tar.gz",
+      "sha256": "64b3201c0e0a7f0129050557c4ac50b00031e80a10534506dba1200c8dc1efe4",
+      "url": "https://files.pythonhosted.org/packages/2e/5f/17716c533da95ed110815b159efa22b1064c8c41fd5c862f21aff7a7fec0/ecos-2.0.14.tar.gz",
+      "bytes": 142430
+    },
+    {
+      "stage": "compile",
+      "path": "cvxpy/joblib-1.5.3-py3-none-any.whl",
+      "sha256": "5fc3c5039fc5ca8c0276333a188bbd59d6b7ab37fe6632daa76bc7f9ec18e713",
+      "url": "https://files.pythonhosted.org/packages/7b/91/984aca2ec129e2757d1e4e3c81c3fcda9d0f85b74670a094cc443d9ee949/joblib-1.5.3-py3-none-any.whl",
+      "bytes": 309071
+    },
+    {
+      "stage": "compile",
+      "path": "cvxpy/mingw-w64-ucrt-x86_64-pybind11-3.1.0-1-any.pkg.tar.zst",
+      "sha256": "f69a53dd48cd6e7cf52ef28b976aafbaa7ba511ed7866f6c004ea17e5666af80",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-pybind11-3.1.0-1-any.pkg.tar.zst",
+      "bytes": 462444
+    },
+    {
+      "stage": "compile",
+      "path": "cvxpy/mingw-w64-ucrt-x86_64-highs-1.16.1-1-any.pkg.tar.zst",
+      "sha256": "00dc0b172636d3c14e00a3adbe1974ab2ded174146f39a9d8feb6953877a5a04",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-highs-1.16.1-1-any.pkg.tar.zst",
+      "bytes": 3949004
+    },
+    {
+      "stage": "compile",
+      "path": "cvxpy/osqp-v1.0.0.tar.gz",
+      "sha256": "dd6a1c2e7e921485697d5e7cdeeb043c712526c395b3700601f51d472a7d8e48",
+      "url": "https://codeload.github.com/osqp/osqp/tar.gz/refs/tags/v1.0.0",
+      "bytes": 3265246
+    },
+    {
+      "stage": "compile",
+      "path": "cvxpy/qdldl-v0.1.8.tar.gz",
+      "sha256": "ecf113fd6ad8714f16289eb4d5f4d8b27842b6775b978c39def5913f983f6daa",
+      "url": "https://codeload.github.com/osqp/qdldl/tar.gz/refs/tags/v0.1.8",
+      "bytes": 21149
+    },
+    {
+      "stage": "compile",
+      "path": "cvxpy/highspy-1.16.1.tar.gz",
+      "sha256": "09d0f85d61ca8b1caa0b7bcaa02e75a51d11aaa5ff789b9d19637a99db6c56d4",
+      "url": "https://files.pythonhosted.org/packages/9f/b1/040e791d2413db80fe232c090ccc3b95abf090818fff2cbd896f1353527c/highspy-1.16.1.tar.gz",
+      "bytes": 1918802
+    },
+    {
+      "stage": "compile",
+      "path": "cvxpy/numpy-2.4.4-cp314-cp314-win_amd64.whl",
+      "sha256": "715d1c092715954784bc79e1174fc2a90093dc4dc84ea15eb14dad8abdcdeb74",
+      "url": "https://files.pythonhosted.org/packages/fa/22/4cc31a62a6c7b74a8730e31a4274c5dc80e005751e277a2ce38e675e4923/numpy-2.4.4-cp314-cp314-win_amd64.whl",
+      "bytes": 12449181
+    },
+    {
+      "stage": "compile",
+      "path": "cvxpy/cvxopt-1.3.3.tar.gz",
+      "sha256": "8059cef41f1f115c87bc9b75fec9f86db95e7f0afcf03a52d619ba433e443bcb",
+      "url": "https://files.pythonhosted.org/packages/3f/b7/0e6ecb45c152029310a0cf7594e518f3591b363d4e06638526efc7872cb8/cvxopt-1.3.3.tar.gz",
+      "bytes": 8869103
+    },
+    {
+      "stage": "compile",
+      "path": "cvxpy/mingw-w64-ucrt-x86_64-glpk-5.0-8-any.pkg.tar.zst",
+      "sha256": "bdfdaf23fbfc12465b92385dad58a23e58a2c002decd4a1d5a752365d0ea44ba",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-glpk-5.0-8-any.pkg.tar.zst",
+      "bytes": 571169
+    },
+    {
+      "stage": "compile",
+      "path": "cvxpy/mingw-w64-ucrt-x86_64-python-cvxopt-1.3.3-1-any.pkg.tar.zst",
+      "sha256": "7c36e5579680c846ec947c8dbe56c6f74a71d5e346cfbdbdd972445d9f6797a0",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-cvxopt-1.3.3-1-any.pkg.tar.zst",
+      "bytes": 593944
+    },
+    {
+      "stage": "compile",
+      "path": "cvxpy/mingw-w64-ucrt-x86_64-suitesparse-7.14.1-1-any.pkg.tar.zst",
+      "sha256": "3f771546751a3e8a46b47c589bfc9ad82278ce6c88c55b3a306526f0436b05ad",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-suitesparse-7.14.1-1-any.pkg.tar.zst",
+      "bytes": 5810902
+    },
+    {
+      "stage": "compile",
+      "path": "cvxpy/mingw-w64-ucrt-x86_64-fftw-3.3.11-2-any.pkg.tar.zst",
+      "sha256": "8bcffc286600ae011726e9356f19ea8afba0a622427c77e89b5a09ecce252d95",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-fftw-3.3.11-2-any.pkg.tar.zst",
+      "bytes": 5123959
+    },
+    {
+      "stage": "compile",
+      "path": "cvxpy/fftw-3.3.11.tar.gz",
+      "sha256": "5630c24cdeb33b131612f7eb4b1a9934234754f9f388ff8617458d0be6f239a1",
+      "url": "https://www.fftw.org/fftw-3.3.11.tar.gz",
+      "bytes": 4310712
+    },
+    {
+      "stage": "install",
+      "path": "parallel/cloudpickle-3.1.3-py3-none-any.whl",
+      "sha256": "1654f4f18e416447210a63c5c25a135d65a292156aa5fa519dfa4baf7726dddb",
+      "url": "https://files.pythonhosted.org/packages/a4/42/3b121b42b114919ffc6195a81c1c7065a465f62f46477fbdb87a07699e51/cloudpickle-3.1.3-py3-none-any.whl",
+      "bytes": 22399
+    },
+    {
+      "stage": "install",
+      "path": "gap/gap-4.16.1-core.tar.gz",
+      "sha256": "b4433a540a2f746d14b1645a0e95b3d499afb180aa421ebfd62b427f2b0cf74f",
+      "url": "https://github.com/gap-system/gap/releases/download/v4.16.1/gap-4.16.1-core.tar.gz",
+      "bytes": 39077885
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-jupyter_notebook-7.7.0-1-any.pkg.tar.zst",
+      "sha256": "a998d8617024bffd92431ee9c972075827000c629a7b1785b8479c63c27a4e75",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-jupyter_notebook-7.7.0-1-any.pkg.tar.zst",
+      "bytes": 5585872
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-jupyter_notebook_shim-0.2.4-4-any.pkg.tar.zst",
+      "sha256": "5629b634e877de24c8909340af526ae0adb9881edf8254b022cde4cbc4265445",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-jupyter_notebook_shim-0.2.4-4-any.pkg.tar.zst",
+      "bytes": 24394
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-jupyter_server-2.21.3-1-any.pkg.tar.zst",
+      "sha256": "34270a8db6a00b810b7d1c5d4190b885f6f30c2a0f91376d4cb23cae0844b80b",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-jupyter_server-2.21.3-1-any.pkg.tar.zst",
+      "bytes": 739502
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-jupyter-events-0.12.1-1-any.pkg.tar.zst",
+      "sha256": "baf17fd69185226b2961fe9c89a973b225a43b6000d156eead1ba7ab3e9f4320",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-jupyter-events-0.12.1-1-any.pkg.tar.zst",
+      "bytes": 71907
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-click-8.5.1-1-any.pkg.tar.zst",
+      "sha256": "c57fbb2e462ee523a60a555d1ef6c662d4c3a0026ecab973e72432df25a30fe9",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-click-8.5.1-1-any.pkg.tar.zst",
+      "bytes": 270328
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-jsonschema-4.26.0-2-any.pkg.tar.zst",
+      "sha256": "32c86b35edc5cfa0b1cd12eeb94c20f907811f2b657cbd0a5d05e4cc2f49c7d1",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-jsonschema-4.26.0-2-any.pkg.tar.zst",
+      "bytes": 234960
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-attrs-26.1.0-2-any.pkg.tar.zst",
+      "sha256": "281aa01be3eb10ebc840a27ed4f62bbaf3b741b84b2d9beff4936fe6348acfe4",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-attrs-26.1.0-2-any.pkg.tar.zst",
+      "bytes": 143351
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-jsonschema-specifications-2025.9.1-3-any.pkg.tar.zst",
+      "sha256": "63e46d2422bafa4128b1cdea6411bf72f9403722ff0ead3b20361bd42a42a91e",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-jsonschema-specifications-2025.9.1-3-any.pkg.tar.zst",
+      "bytes": 14144
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-referencing-0.37.0-3-any.pkg.tar.zst",
+      "sha256": "d4f5067dfa7ab2352317f6424bbfd05053686f6116e22096c3a99c4e102bb270",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-referencing-0.37.0-3-any.pkg.tar.zst",
+      "bytes": 71976
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-rpds-py-2026.12.2-1-any.pkg.tar.zst",
+      "sha256": "f917e7106ffc171864fd474b7ecb01f3287c8d50438e4253e949f0881a463292",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-rpds-py-2026.12.2-1-any.pkg.tar.zst",
+      "bytes": 752299
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-rich-15.0.0-1-any.pkg.tar.zst",
+      "sha256": "0e1a4766706f2c99fe6cbf9b67fe74567b2a7afb64e02891ebc81c2ee6d49742",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-rich-15.0.0-1-any.pkg.tar.zst",
+      "bytes": 597993
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-markdown-it-py-4.4.0-1-any.pkg.tar.zst",
+      "sha256": "a624fb3f29a5b53163d74d4a30186feea0973d2bfa322af18766cddd0d512ee8",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-markdown-it-py-4.4.0-1-any.pkg.tar.zst",
+      "bytes": 242536
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-mdurl-0.1.2-5-any.pkg.tar.zst",
+      "sha256": "cb416ffd643c06e3cf3f6ff31df6b546a92d15a266772361303c97aff12a75cf",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-mdurl-0.1.2-5-any.pkg.tar.zst",
+      "bytes": 19158
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-jupyter-nbconvert-7.18.0-1-any.pkg.tar.zst",
+      "sha256": "8b368061b6b9061529c56ffcb8f32211699be3ba49bb406e0340dffea4c30052",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-jupyter-nbconvert-7.18.0-1-any.pkg.tar.zst",
+      "bytes": 407119
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-pywin32-310-4-any.pkg.tar.zst",
+      "sha256": "a934bf3daa568aae7740a6c3210628fb991aadd05881983200deb19bb8f6aec0",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-pywin32-310-4-any.pkg.tar.zst",
+      "bytes": 3440727
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-jupyter-nbclient-0.11.0-1-any.pkg.tar.zst",
+      "sha256": "162ecedf51bdc4c412fde79e0c1edf6438f9ff9922be2d165c9302bafe393ca9",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-jupyter-nbclient-0.11.0-1-any.pkg.tar.zst",
+      "bytes": 91847
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-jupyter-nbformat-5.11.1-1-any.pkg.tar.zst",
+      "sha256": "8935c0ea1ad900ab09d6ca4969b0c9281ddc5fde9a8b32abf0f483a50fb2fca4",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-jupyter-nbformat-5.11.1-1-any.pkg.tar.zst",
+      "bytes": 141001
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-turbohtml-1.18.1-1-any.pkg.tar.zst",
+      "sha256": "87986f38d049ef993db89cab63a3907cf8a56acbdcf832d65686bd2c4c8d582a",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-turbohtml-1.18.1-1-any.pkg.tar.zst",
+      "bytes": 2514407
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-jupyter-server-terminals-0.5.4-2-any.pkg.tar.zst",
+      "sha256": "d167921cfec7d0ed1ad73e4de0eee0aff67b5012db10a87cfb783d5e329a0e87",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-jupyter-server-terminals-0.5.4-2-any.pkg.tar.zst",
+      "bytes": 24400
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-pywinpty-3.1.2-2-any.pkg.tar.zst",
+      "sha256": "8dc4b125d47e4a977e6c4ac99c3c81fe930a4f6731d9dbb73c7d6caf34532170",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-pywinpty-3.1.2-2-any.pkg.tar.zst",
+      "bytes": 671240
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-terminado-0.19.0-1-any.pkg.tar.zst",
+      "sha256": "5b7de57235e1d30d36eec460e35ec6c4e54c8823cce3645ff5227bbb10bcdf68",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-terminado-0.19.0-1-any.pkg.tar.zst",
+      "bytes": 48666
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-jupyterlab-4.7.0-2-any.pkg.tar.zst",
+      "sha256": "c74ac3a313e9090dc6d2cfc04ffe76ea8a7bb95ed41710e156e42fa2e6ae49b5",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-jupyterlab-4.7.0-2-any.pkg.tar.zst",
+      "bytes": 17161105
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-httpx2-2.18.2-1-any.pkg.tar.zst",
+      "sha256": "d319d4da11c722e540c81b96481eede52ad428c59a1ce4c73ae7681b00fb80b9",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-httpx2-2.18.2-1-any.pkg.tar.zst",
+      "bytes": 331533
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-httpcore2-2.18.2-1-any.pkg.tar.zst",
+      "sha256": "62d899f07c3a13a84c439ac077b86786781117266228566367de6f29453e40e4",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-httpcore2-2.18.2-1-any.pkg.tar.zst",
+      "bytes": 175915
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-truststore-0.10.5-1-any.pkg.tar.zst",
+      "sha256": "cca983ccfa4879a6f666822a8a8792f97c22aeae59bb7a53796dfe6f0915c9a2",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-truststore-0.10.5-1-any.pkg.tar.zst",
+      "bytes": 42893
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-ipykernel-6.31.0-3-any.pkg.tar.zst",
+      "sha256": "1126c1d0737268816466400035bae3956462c13ca1b684807c82756940555a65",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-ipykernel-6.31.0-3-any.pkg.tar.zst",
+      "bytes": 223018
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-jupyter-builder-1.4.0-1-any.pkg.tar.zst",
+      "sha256": "826fe538dfd74587fcaa0cdfb6e29e08a486ac858508c0672841bcea6d875803",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-jupyter-builder-1.4.0-1-any.pkg.tar.zst",
+      "bytes": 1053544
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-jupyter-lsp-2.3.1-1-any.pkg.tar.zst",
+      "sha256": "c8e1dd5c1bebac24b50453021b59edc9a50ef5b589e59cc9bb107dcbd734c200",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-jupyter-lsp-2.3.1-1-any.pkg.tar.zst",
+      "bytes": 120748
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-jupyterlab-server-2.29.0-1-any.pkg.tar.zst",
+      "sha256": "e01b7801dd218bc21279c9081abbeac95ceb1337eb712ec1ec7722a59f2ffcc1",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-jupyterlab-server-2.29.0-1-any.pkg.tar.zst",
+      "bytes": 133021
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-python-jupyter_console-6.6.3-7-any.pkg.tar.zst",
+      "sha256": "66ebd0e2a76475c2fb36c7f221a84768f98468e339f0dca3ae903760d84bb08c",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-jupyter_console-6.6.3-7-any.pkg.tar.zst",
+      "bytes": 88187
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-conpty-1.25.3521.0-1-any.pkg.tar.zst",
+      "sha256": "313ae887a5739f2e783254bc45428594f1d498cd7910182f16857a823bc4e27d",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-conpty-1.25.3521.0-1-any.pkg.tar.zst",
+      "bytes": 14021800
+    },
+    {
+      "stage": "install",
+      "path": "notebook/cache/mingw-w64-ucrt-x86_64-winpty-0.4.3-4-any.pkg.tar.zst",
+      "sha256": "8727046337b5572acba7230802537e4fd7876a8005db5817b37cb4082bf6abc9",
+      "url": "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-winpty-0.4.3-4-any.pkg.tar.zst",
+      "bytes": 231614
+    }
+  ]
+}

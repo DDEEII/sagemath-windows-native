@@ -1,0 +1,27 @@
+[
+  {
+    "file": "0001-core.patch",
+    "sha256": "5af437f2434ee23365898d1c1564fd0813ea4c536283af36aa097094e5629930",
+    "files": 18
+  },
+  {
+    "file": "0002-processes.patch",
+    "sha256": "7a58c112f14ceb7f637e30828dac7aa16540e053c20b8fc27963c0a6f14eaa5d",
+    "files": 13
+  },
+  {
+    "file": "0003-native.patch",
+    "sha256": "503ff50b2b08af00bb689804a14a2cd3491b17a7f66d1f608089ff3d5e306a8f",
+    "files": 17
+  },
+  {
+    "file": "0004-algebra.patch",
+    "sha256": "db6900d631aa7f9719f3b17512c0a0ea53a2128030d666e20957618a1b6d45dc",
+    "files": 12
+  },
+  {
+    "file": "0005-gap.patch",
+    "sha256": "1e999c5d328cfef88228a7ea53eb3bb799f03fdc4cd74152d78616d4364b7dc7",
+    "files": 1
+  }
+]

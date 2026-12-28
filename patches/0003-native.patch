@@ -1,0 +1,642 @@
+diff --git a/src/sage/graphs/digraph_generators.py b/src/sage/graphs/digraph_generators.py
+index d71da30640ea41a25f8dbc7c39e038de701f6ff8..cb6ab61339f5b8c47f297ec4f05abb03bf85af0e 100644
+--- a/src/sage/graphs/digraph_generators.py
++++ b/src/sage/graphs/digraph_generators.py
+@@ -645,8 +645,7 @@ class DiGraphGenerators:
+         from sage.features.nauty import NautyExecutable
+         gentourng_path = NautyExecutable("gentourng").absolute_filename()
+ 
+-        with subprocess.Popen(shlex.quote(gentourng_path) + " {0}".format(nauty_input),
+-                              shell=True,
++        with subprocess.Popen([gentourng_path, *shlex.split(str(nauty_input))],
+                               stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, close_fds=True) as sp:
+ 
+@@ -656,7 +655,7 @@ class DiGraphGenerators:
+             def edges(s):
+                 i = 0
+                 j = 1
+-                for b in s[:-1]:
++                for b in s.rstrip('\r\n'):
+                     yield (i, j) if b == '0' else (j, i)
+ 
+                     if j == n - 1:
+@@ -779,8 +778,7 @@ class DiGraphGenerators:
+         from sage.features.nauty import NautyExecutable
+         directg_path = NautyExecutable("directg").absolute_filename()
+ 
+-        with subprocess.Popen(shlex.quote(directg_path) + ' {0}'.format(options),
+-                               shell=True,
++        with subprocess.Popen([directg_path, *shlex.split(str(options))],
+                                stdout=subprocess.PIPE,
+                                stdin=subprocess.PIPE,
+                                stderr=subprocess.STDOUT,
+@@ -844,7 +842,7 @@ class DiGraphGenerators:
+         import shlex
+         from sage.features.nauty import NautyExecutable
+         geng_path = NautyExecutable("genposetg").absolute_filename()
+-        with subprocess.Popen(shlex.quote(geng_path) + f" {options}", shell=True,
++        with subprocess.Popen([geng_path, *shlex.split(str(options))],
+                               stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, close_fds=True,
+                               encoding='latin-1') as sp:
+diff --git a/src/sage/graphs/generators/trees.pyx b/src/sage/graphs/generators/trees.pyx
+index da112bef12773cbdca9a477c27ae17c24cbd32a2..7d3009e4889e8b1a2baf63c38456d7fdbfd41b11 100644
+--- a/src/sage/graphs/generators/trees.pyx
++++ b/src/sage/graphs/generators/trees.pyx
+@@ -1120,7 +1120,7 @@ def nauty_gentreeg(options='', debug=False, immutable=False):
+     import subprocess
+     from sage.features.nauty import NautyExecutable
+     gen_path = NautyExecutable("gentreeg").absolute_filename()
+-    with subprocess.Popen(shlex.quote(gen_path) + " {0}".format(options), shell=True,
++    with subprocess.Popen([gen_path, *shlex.split(str(options))],
+                           stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                           stderr=subprocess.PIPE, close_fds=True,
+                           encoding='latin-1') as sp:
+diff --git a/src/sage/graphs/graph_generators.py b/src/sage/graphs/graph_generators.py
+index 297f49915a10b9617810180220721001167219cc..ba87fdb46210dd458616594685232e0faeb644e9 100644
+--- a/src/sage/graphs/graph_generators.py
++++ b/src/sage/graphs/graph_generators.py
+@@ -1030,7 +1030,7 @@ class GraphGenerators:
+ 
+         from sage.features.nauty import NautyExecutable
+         geng_path = NautyExecutable("geng").absolute_filename()
+-        with subprocess.Popen(shlex.quote(geng_path) + " {0}".format(options), shell=True,
++        with subprocess.Popen([geng_path, *shlex.split(str(options))],
+                               stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, close_fds=True,
+                               encoding='latin-1') as sp:
+@@ -1217,7 +1217,7 @@ class GraphGenerators:
+ 
+         from sage.features.nauty import NautyExecutable
+         genbg_path = NautyExecutable("genbgL").absolute_filename()
+-        with subprocess.Popen(shlex.quote(genbg_path) + " {0}".format(options), shell=True,
++        with subprocess.Popen([genbg_path, *shlex.split(str(options))],
+                               stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, close_fds=True,
+                               encoding='latin-1') as sp:
+@@ -1353,7 +1353,7 @@ class GraphGenerators:
+ 
+         from sage.features.nauty import NautyExecutable
+         geng_path = NautyExecutable("genktreeg").absolute_filename()
+-        with subprocess.Popen(shlex.quote(geng_path) + " {0}".format(options), shell=True,
++        with subprocess.Popen([geng_path, *shlex.split(str(options))],
+                               stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, close_fds=True,
+                               encoding='latin-1') as sp:
+@@ -1726,11 +1726,9 @@ class GraphGenerators:
+         from sage.features.graph_generators import Buckygen
+         Buckygen().require()
+ 
+-        import shlex
+-        command = shlex.quote(Buckygen().absolute_filename())
+-        command += ' -' + ('I' if ipr else '') + 'd {0}d'.format(order)
++        command = [Buckygen().absolute_filename(), '-Id' if ipr else '-d', f'{order}d']
+ 
+-        with subprocess.Popen(command, shell=True,
++        with subprocess.Popen(command,
+                               stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, close_fds=True) as sp:
+ 
+@@ -1814,11 +1812,9 @@ class GraphGenerators:
+         from sage.features.graph_generators import Benzene
+         Benzene().require()
+ 
+-        import shlex
+-        command = shlex.quote(Benzene().absolute_filename())
+-        command += (' b' if benzenoids else '') + ' {0} p'.format(hexagon_count)
++        command = [Benzene().absolute_filename(), *(['b'] if benzenoids else []), str(hexagon_count), 'p']
+ 
+-        with subprocess.Popen(command, shell=True,
++        with subprocess.Popen(command,
+                               stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, close_fds=True) as sp:
+ 
+@@ -2002,9 +1998,8 @@ class GraphGenerators:
+         Plantri().require()
+ 
+         import shlex
+-        command = '{} {}'.format(shlex.quote(Plantri().absolute_filename()),
+-                                 options)
+-        with subprocess.Popen(command, shell=True,
++        command = [Plantri().absolute_filename(), *shlex.split(str(options))]
++        with subprocess.Popen(command,
+                               stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, close_fds=True) as sp:
+ 
+diff --git a/src/sage/graphs/hyperbolicity.pyx b/src/sage/graphs/hyperbolicity.pyx
+index 3d71435331f688ce2e21ee2aaf13f77622b0d032..ea4e57fe6ffe8f9be98cb9f150d2ed9f45858aa9 100644
+--- a/src/sage/graphs/hyperbolicity.pyx
++++ b/src/sage/graphs/hyperbolicity.pyx
+@@ -1518,9 +1518,19 @@ cdef dict __hyperbolicity_distribution__(int N, unsigned short** distances):
+ 
+ 
+ # We use this trick since it is way faster than using the sage randint function.
+-cdef extern from "stdlib.h":
+-    long c_libc_random "random"()
+-    void c_libc_srandom "srandom"(unsigned int seed)
++cdef extern from *:
++    """
++    #include <stdlib.h>
++    #ifdef _WIN32
++    #define sage_graph_random rand
++    #define sage_graph_srandom srand
++    #else
++    #define sage_graph_random random
++    #define sage_graph_srandom srandom
++    #endif
++    """
++    long c_libc_random "sage_graph_random"()
++    void c_libc_srandom "sage_graph_srandom"(unsigned int seed)
+ 
+ 
+ cdef dict __hyperbolicity_sampling__(int N, unsigned short** distances, uint64_t sampling_size):
+diff --git a/src/sage/graphs/hypergraph_generators.py b/src/sage/graphs/hypergraph_generators.py
+index 2227e0e7b5c5daefdadf0b980931f09bb1e0aa4d..d4acc949a1c11038a02f81434b23610fd1e4d76b 100644
+--- a/src/sage/graphs/hypergraph_generators.py
++++ b/src/sage/graphs/hypergraph_generators.py
+@@ -182,7 +182,7 @@ class HypergraphGenerators:
+ 
+         nauty_input += " " + str(number_of_vertices) + " " + str(number_of_sets) + " "
+ 
+-        with subprocess.Popen(shlex.quote(genbgL_path) + " {0}".format(nauty_input), shell=True,
++        with subprocess.Popen([genbgL_path, *shlex.split(str(nauty_input))],
+                               stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, close_fds=True) as sp:
+ 
+@@ -199,7 +199,7 @@ class HypergraphGenerators:
+                     # Exhausted list of graphs from nauty geng
+                     return
+ 
+-                G = Graph(s[:-1], format='graph6')
++                G = Graph(s.rstrip(b'\r\n'), format='graph6')
+ 
+                 yield tuple(tuple(G.neighbor_iterator(v)) for v in range(number_of_vertices, total))
+ 
+diff --git a/src/sage/graphs/mcqd.pyx b/src/sage/graphs/mcqd.pyx
+index fd1b96c48a7c180428443ffc9bd70c3f266f4c47..9e32ea170afde83e3e5992e8eaacb8073037e851 100644
+--- a/src/sage/graphs/mcqd.pyx
++++ b/src/sage/graphs/mcqd.pyx
+@@ -21,13 +21,15 @@ def mcqd(G):
+         ....:         print("This is dead wrong !")
+     """
+     cdef int n = G.order()
++    if n == 0:
++        return []
+ 
+     # - c0 is the adjacency matrix
+     # - c points toward each row of the matrix
+     # - qmax stores the max clique
+     cdef MemoryAllocator mem = MemoryAllocator()
+     cdef bool ** c = <bool **> mem.allocarray(n, sizeof(bool *))
+-    cdef bool * c0 = <bool *> mem.calloc(n*n, sizeof(bool))
++    cdef bool * c0 = <bool *> mem.calloc(<size_t>n*n, sizeof(bool))
+     cdef int * qmax = <int *> mem.allocarray(n, sizeof(int))
+ 
+     c[0] = c0
+@@ -49,7 +51,7 @@ def mcqd(G):
+             c[vi][ui] = 1
+ 
+     # Calls the solver
+-    cdef int clique_number
++    cdef int clique_number = 0
+     cdef Maxclique * C = new Maxclique(c, n)
+     sig_on()
+     C.mcqdyn(qmax, clique_number)
+diff --git a/src/sage/libs/coxeter3/coxeter.pyx b/src/sage/libs/coxeter3/coxeter.pyx
+index b7e27f7ffec469fdaeca31a95d478cab9e446c23..6ad23c1673230a308ba0208e17f79ac3c95d3e9c 100644
+--- a/src/sage/libs/coxeter3/coxeter.pyx
++++ b/src/sage/libs/coxeter3/coxeter.pyx
+@@ -518,7 +518,19 @@ cdef class CoxGroup(SageObject):
+             +Infinity
+         """
+         if self.is_finite():
+-            return Integer(self.x.order())
++            order = Integer(self.x.order())
++            if order:
++                return order
++            # Coxeter3 uses zero as a finite-size overflow indicator.
++            # On Windows long is only 32 bits, so A12 already needs this.
++            from math import factorial
++            n = int(self.rank())
++            name = self.cartan_type.type()
++            if name == 'A':
++                return Integer(factorial(n + 1))
++            if name in ('B', 'C', 'D'):
++                return Integer(factorial(n)) << (n - (name == 'D'))
++            raise OverflowError('Coxeter3 could not represent this group order')
+         else:
+             from sage.rings.infinity import infinity
+             return infinity
+diff --git a/src/sage/libs/flint/flint_wrap.h b/src/sage/libs/flint/flint_wrap.h
+index 36a4c2b529382a5198ce01c1e72df77394b09847..4e1844f40ab0a631c775fda0bdddb01219c4789a 100644
+--- a/src/sage/libs/flint/flint_wrap.h
++++ b/src/sage/libs/flint/flint_wrap.h
+@@ -35,7 +35,7 @@
+ /* If flint was already previously included via another header (e.g.
+  * arb_wrap.h) then it may be necessary to redefine ulong and slong again */
+ 
+-#ifndef ulong
++#if !defined(ulong) && !defined(__MINGW64__)
+ #define ulong mp_limb_t
+ #define slong mp_limb_signed_t
+ #endif
+diff --git a/src/sage/libs/gap/gap_test.py b/src/sage/libs/gap/gap_test.py
+index 105a55f559986602eb05c9f43c469c2ae0771cfc..3897348c48774aba2794df35cd6dab0e3fcb3f5a 100644
+--- a/src/sage/libs/gap/gap_test.py
++++ b/src/sage/libs/gap/gap_test.py
+@@ -9,6 +9,7 @@ import pytest
+ from sage.libs.gap.libgap import libgap
+ 
+ 
++@pytest.mark.skipif(not hasattr(signal, 'SIGCHLD'), reason='SIGCHLD is unavailable')
+ def test_initialization_preserves_sigchld(tmp_path):
+     """Initialize in a fresh process with a host SIGCHLD handler installed."""
+     script = textwrap.dedent('''
+@@ -43,7 +44,9 @@ def test_initialization_preserves_sigchld(tmp_path):
+         assert result.returncode == 0, result.stdout + result.stderr
+ 
+ 
+-@pytest.mark.parametrize('signum', [signal.SIGINT, signal.SIGALRM])
++# Both variants install and verify both handlers in the child process.
++@pytest.mark.skipif(not hasattr(signal, 'SIGALRM'), reason='verifying both handlers requires SIGALRM')
++@pytest.mark.parametrize('signum', [signal.SIGINT, getattr(signal, 'SIGALRM', None)])
+ @pytest.mark.parametrize('interface', ['eval', 'function'])
+ def test_interrupt_restores_signal_handlers(signum, interface):
+     """Interrupt GAP repeatedly and check recovery and the host's handlers."""
+diff --git a/src/sage/libs/gap/saved_workspace.py b/src/sage/libs/gap/saved_workspace.py
+index c30b1744dfbb3309cfef8dd1eb2af875ac59a6f2..a327bb00ede1c529d1be574f737bbdc2b3e52cbc 100644
+--- a/src/sage/libs/gap/saved_workspace.py
++++ b/src/sage/libs/gap/saved_workspace.py
+@@ -64,8 +64,9 @@ def workspace(name='workspace'):
+ 
+         sage: from sage.libs.gap.saved_workspace import workspace
+         sage: ws, up_to_date = workspace()
+-        sage: ws
+-        '/.../gap/libgap-workspace-...'
++        sage: from pathlib import Path
++        sage: Path(ws).as_posix()
++        '.../gap/libgap-workspace-...'
+         sage: isinstance(up_to_date, bool)
+         True
+     """
+diff --git a/src/sage/libs/lcalc/lcalc_sage.h b/src/sage/libs/lcalc/lcalc_sage.h
+index 891a40c403e260f2005aa6fdc73a2b5c33db2237..afc1f39f846a586370d840a736dd6f4ab41f64e8 100644
+--- a/src/sage/libs/lcalc/lcalc_sage.h
++++ b/src/sage/libs/lcalc/lcalc_sage.h
+@@ -1,3 +1,10 @@
++#ifdef __MINGW64__
++#include <gmp.h>
++#include <gmpxx.h>
++#include <mpfr.h>
++#include <mpc.h>
++#include <atomic>
++#endif
+ #include "lcalc/L.h"
+ int *new_ints(int l)
+ {
+diff --git a/src/sage/libs/pari/convert_sage_real_mpfr.pyx b/src/sage/libs/pari/convert_sage_real_mpfr.pyx
+index 95986e8a0ee598ec5578e042c5c727570552bc8e..3f899c6239418e59016580979163bdc0d703fde5 100644
+--- a/src/sage/libs/pari/convert_sage_real_mpfr.pyx
++++ b/src/sage/libs/pari/convert_sage_real_mpfr.pyx
+@@ -21,7 +21,7 @@ cpdef Gen new_gen_from_real_mpfr_element(RealNumber self):
+         raise ValueError('cannot convert NaN or infinity to Pari float')
+ 
+     # wordsize for PARI
+-    cdef unsigned long wordsize = sizeof(long)*8
++    cdef unsigned long wordsize = BITS_IN_LONG
+ 
+     cdef mpfr_prec_t prec
+     prec = (<RealField_class>self._parent)._prec
+@@ -86,7 +86,7 @@ cpdef bint set_real_mpfr_element_from_gen(RealNumber self, Gen x) noexcept:
+         mpfr_set_ui(self.value, 0, MPFR_RNDN)
+         return True
+ 
+-    cdef int wordsize = 8 * sizeof(long)
++    cdef int wordsize = BITS_IN_LONG
+ 
+     cdef mpz_t mantissa
+     mpz_init(mantissa)
+diff --git a/src/sage/libs/singular/singular.pyx b/src/sage/libs/singular/singular.pyx
+index e83b0d54978a1bb6bc71a3fc3cce5f537a644ea2..55374e175d3ca81022e98bd3fa46f8bbc7a76e5a 100644
+--- a/src/sage/libs/singular/singular.pyx
++++ b/src/sage/libs/singular/singular.pyx
+@@ -27,7 +27,7 @@ cdef extern from "limits.h":
+ import os
+ from warnings import warn
+ 
+-from libc.stdint cimport int64_t
++from libc.stdint cimport intptr_t, int64_t
+ from sage.libs.singular.decl cimport *
+ 
+ from sage.rings.polynomial.polydict import ETuple
+@@ -249,7 +249,7 @@ cdef FFgf2eE si2sa_GFqNTLGF2E(number *n, ring *_ring, Cache_ntl_gf2e cache):
+         <class 'sage.rings.finite_rings.element_ntl_gf2e.FiniteField_ntl_gf2eElement'>
+     """
+     cdef poly *z
+-    cdef long c
++    cdef intptr_t c
+     cdef int e
+     cdef FFgf2eE a
+     cdef FFgf2eE ret
+@@ -265,7 +265,7 @@ cdef FFgf2eE si2sa_GFqNTLGF2E(number *n, ring *_ring, Cache_ntl_gf2e cache):
+     ret = cache._zero_element
+ 
+     while z:
+-        c = <long>p_GetCoeff(z, cfRing)
++        c = <intptr_t>p_GetCoeff(z, cfRing)
+         e = p_GetExp(z, 1, cfRing)
+         ret += c * a**e
+         z = <poly*>pNext(<poly*>z)
+@@ -305,7 +305,7 @@ cdef object si2sa_GFq_generic(number *n, ring *_ring, object base):
+         2147483646
+     """
+     cdef poly *z
+-    cdef long c
++    cdef intptr_t c
+     cdef int e
+     cdef object a
+     cdef object ret
+@@ -325,7 +325,7 @@ cdef object si2sa_GFq_generic(number *n, ring *_ring, object base):
+     ret = base.zero()
+ 
+     while z:
+-        c = <long>p_GetCoeff(z, cfRing)
++        c = <intptr_t>p_GetCoeff(z, cfRing)
+         e = p_GetExp(z, 1, cfRing)
+         if e == 0:
+             ret = ret + c
+@@ -615,7 +615,7 @@ cdef inline object si2sa_ZZmod(number *n, ring *_ring, object base):
+     """
+     cdef Integer ret
+     if _ring.cf.type == n_Z2m:
+-        return base(<long>n)
++        return base(<intptr_t>n)
+     elif _ring.cf.type == n_Znm or _ring.cf.type == n_Zn:
+         ret = Integer()
+         ret.set_from_mpz(<mpz_ptr>n)
+@@ -1537,12 +1537,12 @@ cdef inline number *sa2si_ZZmod(IntegerMod_abstract d, ring *_ring) noexcept:
+     if _ring.cf.type == n_unknown:
+         return n_Init(int(d), _ring.cf)
+     if _ring.cf.type == n_Z2m:
+-        if sizeof(number *) >= sizeof(unsigned long):
++        if sizeof(number *) >= sizeof(intptr_t):
+             # one may also always choose the second branch,
+             # but the first branch may allow inlining (?)
+             # casting to unsigned long is safe because n_Z2m
+             # is only chosen if the exponent is small, see singular_ring_new
+-            return nr2mMapZp(<number *> <unsigned long> d, currRing.cf, _ring.cf)
++            return nr2mMapZp(<number *> <intptr_t> d, currRing.cf, _ring.cf)
+         return _ring.cf.cfInit(<long> <unsigned long> d, _ring.cf)
+     if _ring.cf.type == n_Zn or _ring.cf.type == n_Znm:
+         lift = d.lift()
+diff --git a/src/sage/matrix/matrix_space.py b/src/sage/matrix/matrix_space.py
+index 24adeab4b91faeb72ecd8dacf270725c3f340e4f..989890afb7765ed59f81dccdf0b945907aaeb992 100644
+--- a/src/sage/matrix/matrix_space.py
++++ b/src/sage/matrix/matrix_space.py
+@@ -406,6 +406,8 @@ def get_matrix_class(R, nrows, ncols, sparse, implementation):
+ 
+         if implementation == 'meataxe':
+             if R.is_field() and R.order() < 256:
++                Meataxe().require()
++                from .matrix_gfpn_dense import Matrix_gfpn_dense
+                 return Matrix_gfpn_dense
+             raise ValueError("'meataxe' matrix can only deal with finite fields of order < 256")
+ 
+diff --git a/src/sage/numerical/backends/cvxpy_backend.pyx b/src/sage/numerical/backends/cvxpy_backend.pyx
+index 00a1ee17bc6fa66e92cdb82b0dc3c922f1b72655..c19bef448c4c66c6a5a14bd37d17be2403e4c6c7 100644
+--- a/src/sage/numerical/backends/cvxpy_backend.pyx
++++ b/src/sage/numerical/backends/cvxpy_backend.pyx
+@@ -24,7 +24,6 @@ from copy import copy
+ import cvxpy
+ from cvxpy.atoms.affine.add_expr import AddExpression
+ from cvxpy.expressions.constants import Constant
+-from cvxpy.constraints.zero import Equality
+ 
+ cdef class CVXPYBackend:
+     """
+@@ -158,6 +157,9 @@ cdef class CVXPYBackend:
+         """
+         cdef CVXPYBackend cp = type(self)(base_ring=self.base_ring())
+         cp.problem = self.problem                   # it's considered immutable; so no need to copy.
++        cp.prob_name = self.prob_name
++        cp._cvxpy_solver = self._cvxpy_solver
++        cp._cvxpy_solver_args = copy(self._cvxpy_solver_args)
+         cp.variables = copy(self.variables)
+         cp.constraint_names = copy(self.constraint_names)
+         cp.Matrix = [row[:] for row in self.Matrix]
+@@ -234,8 +236,13 @@ cdef class CVXPYBackend:
+         elif vtype != 1:
+             raise ValueError("Exactly one parameter of 'binary', 'integer' and 'continuous' must be 'True'.")
+ 
+-        for i in range(len(self.Matrix)):
+-            self.Matrix[i].append(0.0)
++        if coefficients is not None:
++            coefficients = list(coefficients)
++            for i, _ in coefficients:
++                if not 0 <= i < self.nrows():
++                    raise IndexError("constraint index out of range")
++        for row in self.Matrix:
++            row.append(0)
+         if lower_bound is not None:
+             lower_bound = float(lower_bound)
+         self.col_lower_bound.append(lower_bound)
+@@ -261,17 +268,19 @@ cdef class CVXPYBackend:
+         self.variables.append(variable)
+         index = self.ncols() - 1
+ 
+-        if coefficients is not None:
+-            constraints = list(self.problem.constraints)
++        if coefficients:
+             for i, v in coefficients:
+-                if not isinstance(constraints[i], Equality):
+-                    raise NotImplementedError('adding coefficients to inequalities is ambiguous '
+-                                              'because cvxpy rewrites all inequalities as <=')
+-                constraints[i] = type(constraints[i])(constraints[i].args[0] + float(v) * variable,
+-                                                      constraints[i].args[1])
++                self.Matrix[i][index] += v
++            # CVXPY normalizes inequalities. Rebuild from the original row
++            # bounds rather than guessing the original inequality direction.
++            constraints = []
++            for i, row in enumerate(self.Matrix):
++                constraints.extend(self._row_constraints(row, self.row_lower_bound[i],
++                                                          self.row_upper_bound[i]))
+             self.problem = cvxpy.Problem(self.problem.objective, constraints)
+ 
+-        self.add_linear_constraint([(index, 1)], lower_bound, upper_bound)
++        if lower_bound is not None or upper_bound is not None:
++            self.add_linear_constraint([(index, 1)], lower_bound, upper_bound)
+ 
+         if obj:
+             objective = type(self.problem.objective)(self.problem.objective.args[0]
+@@ -280,6 +289,49 @@ cdef class CVXPYBackend:
+ 
+         return index
+ 
++    cpdef set_variable_type(self, int variable, int vtype):
++        """
++        Set the type of a column to continuous (-1), binary (0) or integer (1).
++
++        EXAMPLES::
++
++            sage: from sage.numerical.backends.generic_backend import get_solver
++            sage: p = get_solver(solver='CVXPY')
++            sage: p.add_variable()
++            0
++            sage: p.set_variable_type(0, 1)
++            sage: p.is_variable_integer(0)
++            True
++        """
++        if vtype not in (-1, 0, 1):
++            raise ValueError("variable type must be -1, 0 or 1")
++        if not 0 <= variable < self.ncols():
++            raise IndexError("variable index out of range")
++        if ((vtype == -1 and self.is_variable_continuous(variable)) or
++                (vtype == 0 and self.is_variable_binary(variable)) or
++                (vtype == 1 and self.is_variable_integer(variable))):
++            return
++        old = self.variables[variable]
++        new = cvxpy.Variable(name=old.name(), boolean=(vtype == 0), integer=(vtype == 1))
++        replacements = {id(old): new}
++        objective = self.problem.objective.tree_copy(replacements)
++        constraints = [c.tree_copy(replacements) for c in self.problem.constraints]
++        self.problem = cvxpy.Problem(objective, constraints)
++        self.variables[variable] = new
++
++    def _row_constraints(self, row, lower_bound, upper_bound):
++        """Translate one Sage row into zero, one or two CVXPY constraints."""
++        terms = [float(v) * x for v, x in zip(row, self.variables) if v]
++        expr = AddExpression(terms) if terms else Constant(0)
++        if lower_bound is not None and lower_bound == upper_bound:
++            return [expr == float(upper_bound)]
++        bounds = []
++        if lower_bound is not None:
++            bounds.append(expr >= float(lower_bound))
++        if upper_bound is not None:
++            bounds.append(expr <= float(upper_bound))
++        return bounds
++
+     cpdef set_verbosity(self, int level):
+         """
+         Set the log (verbosity) level.
+@@ -332,30 +384,16 @@ cdef class CVXPYBackend:
+             sage: p.row_name(1)
+             'constraint_1'
+         """
+-        last = len(self.Matrix)
+-        self.Matrix.append([])
+-        for i in range(len(self.objective_coefficients)):
+-            self.Matrix[last].append(0.0)
+-        for a in coefficients:
+-            self.Matrix[last][a[0]] = a[1]
+-
++        row = [0] * self.ncols()
++        for i, value in coefficients:
++            row[i] += value
++        constraints = list(self.problem.constraints)
++        constraints.extend(self._row_constraints(row, lower_bound, upper_bound))
++        self.problem = cvxpy.Problem(self.problem.objective, constraints)
++        self.Matrix.append(row)
+         self.row_lower_bound.append(lower_bound)
+         self.row_upper_bound.append(upper_bound)
+-
+-        terms = [v * self.variables[i] for i, v in coefficients]
+-        if terms:
+-            expr = AddExpression(terms)
+-        else:
+-            expr = Constant(0)
+-        constraints = list(self.problem.constraints)
+-        if lower_bound is not None and lower_bound == upper_bound:
+-            constraints.append(expr == upper_bound)
+-        elif lower_bound is not None:
+-            constraints.append(lower_bound <= expr)
+-        elif upper_bound is not None:
+-            constraints.append(expr <= upper_bound)
+         self.constraint_names.append(name)
+-        self.problem = cvxpy.Problem(self.problem.objective, constraints)
+ 
+     cpdef add_col(self, indices, coeffs):
+         """
+@@ -388,21 +426,10 @@ cdef class CVXPYBackend:
+             0
+             sage: p.add_linear_constraints(5, 0, None)
+             sage: p.add_col(list(range(5)), list(range(5)))
+-            Traceback (most recent call last):
+-            ...
+-            NotImplementedError: adding coefficients to inequalities is ambiguous because cvxpy rewrites all inequalities as <=
+             sage: p.nrows()
+             5
+         """
+-        for i in range(len(self.Matrix)):
+-            self.Matrix[i].append(0)
+-        for i in range(len(indices)):
+-            self.Matrix[indices[i]][len(self.Matrix[indices[i]]) - 1] = coeffs[i]
+-
+-        self.col_lower_bound.append(None)
+-        self.col_upper_bound.append(None)
+-        #self.objective_coefficients.append(0) goes to "self.add_variable"
+-        self.add_variable(coefficients=zip(indices, coeffs))
++        self.add_variable(lower_bound=None, coefficients=zip(indices, coeffs, strict=True))
+ 
+     cpdef set_objective(self, list coeff, d=0.0):
+         """
+@@ -489,8 +516,9 @@ cdef class CVXPYBackend:
+             2
+         """
+         if coeff is not None:
++            change = coeff - self.objective_coefficients[variable]
+             self.objective_coefficients[variable] = coeff
+-            expr = self.problem.objective.args[0] + coeff * self.variables[variable]
++            expr = self.problem.objective.args[0] + change * self.variables[variable]
+             objective = type(self.problem.objective)(expr)
+             constraints = list(self.problem.constraints)
+             self.problem = cvxpy.Problem(objective, constraints)
+@@ -515,9 +543,6 @@ cdef class CVXPYBackend:
+             sage: p = get_solver(solver='CVXPY')
+             sage: p.add_linear_constraints(5, 0, None)
+             sage: p.add_col(list(range(5)), list(range(5)))
+-            Traceback (most recent call last):
+-            ...
+-            NotImplementedError: adding coefficients to inequalities is ambiguous because cvxpy rewrites all inequalities as <=
+             sage: p.solve()
+             0
+             sage: p.objective_coefficient(0,1)
+@@ -624,7 +649,7 @@ cdef class CVXPYBackend:
+             sage: p.nrows()
+             2
+         """
+-        return len(self.problem.constraints)
++        return len(self.Matrix)
+ 
+     cpdef bint is_maximization(self) noexcept:
+         """
+diff --git a/src/sage/numerical/backends/cvxpy_backend_test.py b/src/sage/numerical/backends/cvxpy_backend_test.py
+index d135c32096aa1058e71fc3266e9765f13f7df1a1..02c3b91180f9126b6ae2f396ecba009feb2a6341 100644
+--- a/src/sage/numerical/backends/cvxpy_backend_test.py
++++ b/src/sage/numerical/backends/cvxpy_backend_test.py
+@@ -8,7 +8,9 @@ if TYPE_CHECKING:
+     from sage.numerical.backends.generic_backend import GenericBackend
+ 
+ 
+-@pytest.importorskip("cvxpy")
++pytest.importorskip("cvxpy")
++
++
+ class TestCVXPYBackend(GenericBackendTests):
+ 
+     @pytest.fixture
+diff --git a/src/sage/numerical/backends/scip_backend_test.py b/src/sage/numerical/backends/scip_backend_test.py
+index 0b338652c40403299f520896dd61eb0ffc191045..01947a3436f5036eae775504a404968b7d2e8d16 100644
+--- a/src/sage/numerical/backends/scip_backend_test.py
++++ b/src/sage/numerical/backends/scip_backend_test.py
+@@ -8,7 +8,9 @@ if TYPE_CHECKING:
+     from sage.numerical.backends.generic_backend import GenericBackend
+ 
+ 
+-@pytest.importorskip("pyscipopt")
++pytest.importorskip("pyscipopt")
++
++
+ class TestSCIPBackend(GenericBackendTests):
+ 
+     @pytest.fixture

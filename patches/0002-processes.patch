@@ -1,0 +1,957 @@
+diff --git a/src/sage/interfaces/expect.py b/src/sage/interfaces/expect.py
+index dff4bcfb0b3e491e5734fe5f118fe07937bdfd83..cb56b5d8cd5c56bfab3490ddfe0637da7174a20f 100644
+--- a/src/sage/interfaces/expect.py
++++ b/src/sage/interfaces/expect.py
+@@ -301,6 +301,8 @@ class Expect(Interface):
+         """
+         if self._expect is None:
+             return False
++        if sys.platform == "win32":
++            return self._isalive()
+         try:
+             os.kill(self._expect.pid, 0)
+         except OSError:
+@@ -516,7 +518,7 @@ If this all works, you can then make calls like:
+ 
+                 self._expect = SageSpawn(cmd,
+                         logfile=self.__logfile,
+-                        timeout=None,  # no timeout
++                        timeout=30 if sys.platform == "win32" else None,
+                         env=pexpect_env,
+                         name=self._repr_(),
+                         echo=self._terminal_echo,
+@@ -540,12 +542,19 @@ If this all works, you can then make calls like:
+         finally:
+             os.chdir(currentdir)
+ 
+-        if self._do_cleaner():
++        if sys.platform == "win32":
++            # Windows applications typically suppress their terminal prompt
++            # when attached to pipes. The transport supplies a reply marker.
++            self._terminal_echo = False
++            if self._expect.command_prompt is not None:
++                self._prompt = self._prompt_wait = self._expect.command_prompt
++        elif self._do_cleaner():
+             quit.register_spawned_process(self._expect.pid, cmd)
+ 
+         try:
+             self._expect.expect(self._prompt)
+         except (pexpect.TIMEOUT, pexpect.EOF) as msg:
++            self._close()
+             self._expect = None
+             self._session_number = BAD_SESSION
+             raise RuntimeError("unable to start %s: %s" % (self.name(), msg))
+@@ -771,7 +780,7 @@ If this all works, you can then make calls like:
+         # interfaces are suffix-agnostic, so using ".input" here
+         # lets us avoid a subclass override for FriCAS.
+         with NamedTemporaryFile(suffix='.input', delete=False) as f:
+-            self.__local_tmpfile = f.name
++            self.__local_tmpfile = f.name.replace(os.sep, "/")
+             atexit.register(lambda: os.remove(f.name))
+         return self.__local_tmpfile
+ 
+@@ -1064,7 +1073,7 @@ If this all works, you can then make calls like:
+ 
+     def _keyboard_interrupt(self):
+         print("Interrupting %s..." % self)
+-        if self._restart_on_ctrlc:
++        if self._restart_on_ctrlc or sys.platform == "win32":
+             try:
+                 self._close()
+             except pexpect.ExceptionPexpect as msg:
+@@ -1279,7 +1288,10 @@ If this all works, you can then make calls like:
+         if self._expect is None:
+             self._start()
+         try:
+-            os.write(self._expect.child_fd, str_to_bytes(string))
++            if sys.platform == "win32":
++                self._expect.send(str_to_bytes(string))
++            else:
++                os.write(self._expect.child_fd, str_to_bytes(string))
+         except OSError:
+             self._crash_msg()
+             self.quit()
+diff --git a/src/sage/interfaces/maxima_lib.py b/src/sage/interfaces/maxima_lib.py
+index 6e23d59e3a9e99c0cf91fe0e74defc14ec6b7500..a5586826b08bd86ba4a64f3589798cff5503a2c1 100644
+--- a/src/sage/interfaces/maxima_lib.py
++++ b/src/sage/interfaces/maxima_lib.py
+@@ -269,11 +269,27 @@ if MAXIMA_FAS:
+ else:
+     ecl_eval("(require 'maxima)")
+ ecl_eval("(in-package :maxima)")
+-ecl_eval("(set-locale-subdir)")
+-
+ if MAXIMA_PREFIX:
+     os.environ["MAXIMA_PREFIX"] = MAXIMA_PREFIX
+ 
++if os.name == 'nt':
++    # ECL's si:getenv returns UTF-8 bytes as individual characters on
++    # Windows. Pass Unicode path values through the ECL string API instead.
++    _paths = [(k, v) for k, v in os.environ.items()
++              if (k.startswith('MAXIMA_') or k in ('HOME', 'USERPROFILE', 'TEMP', 'TMP', 'TMPDIR', 'TEMPDIR'))
++              and not v.isascii()]
++    if _paths:
++        ecl_eval("""
++            (lambda (paths)
++              (let ((getenv (symbol-function 'maxima-getenv)))
++                (setf (symbol-function 'maxima-getenv)
++                      (lambda (key)
++                        (or (cdr (assoc key paths :test #'string=))
++                            (funcall getenv key))))))
++        """)(EclObject(_paths, False))
++
++ecl_eval("(set-locale-subdir)")
++
+ maxima_userdir = os.environ.get("MAXIMA_USERDIR")
+ if not maxima_userdir:
+     maxima_userdir = ecl_eval("(default-userdir)").python()[1:-1]
+@@ -664,6 +680,29 @@ class MaximaLib(MaximaAbstract):
+         """
+         return reduce_load_MaximaLib, tuple([])
+ 
++    def _command_runner(self, command, s, redirect=True):
++        r"""
++        Read Maxima's installed help directly from ECL on Windows.
++
++        EXAMPLES::
++
++            sage: from sage.interfaces.maxima_lib import maxima
++            sage: 'Function: integrate' in maxima.help('integrate')
++            True
++        """
++        if os.name == 'nt' and command == 'describe' and redirect:
++            from sage.interfaces.interface import AsciiArtString
++            # Pass the topic as a Lisp string, independently of the parser,
++            # shell quoting rules and the installation path.
++            describe = ecl_eval("""
++                (lambda (topic)
++                  (with-output-to-string (*standard-output*)
++                    (maxima-eval (list (list '$describe) topic '$exact))))
++            """)
++            text = describe(EclObject(str(s), False)).python()[1:-1]
++            return AsciiArtString(re.sub(r'\\(.)', r'\1', text, flags=re.DOTALL).strip())
++        return super()._command_runner(command, s, redirect=redirect)
++
+     # This outputs a string
+     def _eval_line(self, line, locals=None, reformat=True, **kwds):
+         r"""
+diff --git a/src/sage/interfaces/meson.build b/src/sage/interfaces/meson.build
+index f3db0ea57df61e492ed1c96662165721644ba962..7d2666c4f45ba5abfd4ca214edba18b2b2957e57 100644
+--- a/src/sage/interfaces/meson.build
++++ b/src/sage/interfaces/meson.build
+@@ -55,6 +55,7 @@ py.install_sources(
+   'sage-maxima.lisp',
+   'sage0.py',
+   'sagespawn.pyx',
++  'sagespawn_windows.pyx',
+   'scilab.py',
+   'singular.py',
+   'snappy.py',
+@@ -72,14 +73,16 @@ extension_data = {
+ }
+ 
+ foreach name, pyx : extension_data
+-  if is_windows
+-    # Uses posix API
+-    continue
++  module_args = []
++  if is_windows and name == 'sagespawn'
++    pyx = files('sagespawn_windows.pyx')
++    module_args = ['--module-name', 'sage.interfaces.sagespawn']
+   endif
+ 
+   py.extension_module(
+     name,
+     sources: pyx,
++    cython_args: module_args,
+     subdir: 'sage/interfaces',
+     install: true,
+     include_directories: [inc_cpython],
+diff --git a/src/sage/interfaces/process.pyx b/src/sage/interfaces/process.pyx
+index 4003324f7aa1457d7ff1203a56159043f350675f..463995b31366d240d6b05a2d71218347c553eacf 100644
+--- a/src/sage/interfaces/process.pyx
++++ b/src/sage/interfaces/process.pyx
+@@ -18,10 +18,11 @@ import sys
+ 
+ from contextlib import contextmanager
+ 
+-from posix.unistd cimport getpid, _exit
++from os import getpid, _exit
+ 
+-from cysignals.pselect import PSelecter
+-from cysignals.pysignals import changesignal
++if sys.platform != 'win32':
++    from cysignals.pselect import PSelecter
++    from cysignals.pysignals import changesignal
+ 
+ 
+ cdef class ContainChildren():
+@@ -174,7 +175,7 @@ cdef class ContainChildren():
+ 
+ 
+ @contextmanager
+-def terminate(sp, interval=1, signals=[signal.SIGTERM, signal.SIGKILL]):
++def terminate(sp, interval=1, signals=None):
+     r"""
+     Context manager that terminates or kills the given `subprocess.Popen`
+     when it is no longer needed, in case the process does not end on its
+@@ -246,6 +247,36 @@ def terminate(sp, interval=1, signals=[signal.SIGTERM, signal.SIGKILL]):
+         sage: t <= 4.0 or t
+         True
+     """
++    if sys.platform == 'win32':
++        from subprocess import TimeoutExpired
++        if signals is None:
++            signals = (signal.SIGTERM,)
++        try:
++            yield sp
++        finally:
++            if sp.poll() is None:
++                for stream in (sp.stdin, sp.stdout, sp.stderr):
++                    if stream is not None:
++                        try:
++                            stream.close()
++                        except OSError:
++                            pass
++                for sig in signals:
++                    try:
++                        sp.wait(timeout=interval)
++                        break
++                    except TimeoutExpired:
++                        sp.send_signal(sig)
++                if sp.poll() is None and signals:
++                    try:
++                        sp.wait(timeout=interval)
++                    except TimeoutExpired:
++                        sp.kill()
++                        sp.wait()
++        return
++
++    if signals is None:
++        signals = (signal.SIGTERM, signal.SIGKILL)
+     try:
+         yield sp
+     finally:
+diff --git a/src/sage/interfaces/quit.py b/src/sage/interfaces/quit.py
+index 9aad672679d7fc846f40509e7af2a2183483836f..d3fadb23428305a652284b225b7f8c0b25b1c923 100644
+--- a/src/sage/interfaces/quit.py
++++ b/src/sage/interfaces/quit.py
+@@ -128,6 +128,18 @@ def is_running(pid: int) -> bool:
+     """
+     Return ``True`` if and only if there is a process with id pid running.
+     """
++    if sys.platform == "win32":
++        # On Windows os.kill(pid, 0) sends CTRL_C_EVENT. Check the process
++        # handle without signalling it or any attached console.
++        import _winapi
++        try:
++            handle = _winapi.OpenProcess(_winapi.SYNCHRONIZE, False, int(pid))
++        except (OSError, ValueError, OverflowError):
++            return False
++        try:
++            return _winapi.WaitForSingleObject(handle, 0) == _winapi.WAIT_TIMEOUT
++        finally:
++            _winapi.CloseHandle(handle)
+     try:
+         os.kill(int(pid), 0)
+         return True
+diff --git a/src/sage/interfaces/sagespawn_windows.pyx b/src/sage/interfaces/sagespawn_windows.pyx
+new file mode 100644
+index 0000000000000000000000000000000000000000..d6963d45a93a6567cf1d9e2de5304cb04242c9a4
+--- /dev/null
++++ b/src/sage/interfaces/sagespawn_windows.pyx
+@@ -0,0 +1,216 @@
++"""Windows subprocess transport for Sage's byte-oriented Expect interfaces.
++
++GP and Singular suppress interactive prompts on redirected standard input.
++Send their own print statements to frame each reply instead. This keeps all
++variables in one real interpreter process, avoids terminal redraws, and works
++when Sage has no console, for example under Jupyter.
++"""
++# SPDX-License-Identifier: GPL-2.0-or-later
++
++import os
++from pathlib import Path
++from queue import Empty
++import shlex
++import shutil
++import subprocess
++import sys
++import time
++from uuid import uuid4
++
++from pexpect import EOF, TIMEOUT, ExceptionPexpect
++from pexpect.popen_spawn import PopenSpawn
++
++_detached = set()
++
++
++class SageSpawn(PopenSpawn):
++    """Use native Windows pipes and Pexpect's pattern matching."""
++    def __init__(self, command, args=None, *, name=None, quit_string=None,
++                 echo=True, preexec_fn=None, ignore_sighup=True, env=None,
++                 maxread=4194304, **kwargs):
++        if args is not None:
++            argv = [os.fspath(command), *args]
++        elif isinstance(command, str):
++            # Expect.command() quotes paths and arguments with shlex.quote().
++            argv = shlex.split(command) if not os.path.isfile(command) else [command]
++        else:
++            argv = list(command)
++        env = dict(os.environ if env is None else env)
++        root = Path(sys.prefix)
++        executable = Path(argv[0]).stem.lower()
++        self._label = name or type(self).__name__
++        self.quit_string = quit_string
++        self.command_prompt = None
++        self._probe = b''
++        self._singular = executable == 'singular'
++        if executable in ('gp', 'singular') and quit_string is not None:
++            marker = 'SAGE_REPLY_' + uuid4().hex
++            self.command_prompt = marker.encode('ascii') + rb'\r?\n'
++            self._probe = f'print("{marker}")'.encode('ascii')
++            if executable == 'gp':
++                # The isolated single-thread GP and its DLL are identical in
++                # version to libpari, without the PE TLS relocation problem.
++                gp = root / 'libexec/pari-gp/gp.exe'
++                if argv[0].lower() in ('gp', 'gp.exe') and gp.is_file():
++                    argv[0] = str(gp)
++                data = Path(env.get('PARI_DATADIR', root / 'share/pari'))
++                if data.is_dir():
++                    argv += ['--default', 'datadir=' + data.as_posix()]
++            else:
++                self._probe += b';'
++                # Native Singular lacks the Unix semaphores used by tasks.lib.
++                # Keep the CLI serial so resources.lib initializes correctly.
++                argv += ['--cpus=0', '--threads=1']
++                prefix = Path(argv[0]).resolve().parent.parent
++                if (prefix / 'share/singular/LIB/standard.lib').is_file():
++                    for key, value in {
++                        'SINGULAR_DEFAULT_DIR': prefix,
++                        'SINGULAR_BIN_DIR': prefix / 'bin',
++                        'SINGULAR_EXECUTABLE': Path(argv[0]),
++                        'SINGULARPATH': prefix / 'share/singular/LIB',
++                        'SINGULAR_LIB_DIR': prefix / 'share/singular/LIB',
++                        'SINGULAR_ROOT_DIR': prefix,
++                    }.items():
++                        env.setdefault(key, value.as_posix())
++        path = shutil.which(argv[0], path=env.get('PATH'))
++        if not path:
++            raise ExceptionPexpect("Executable not found: " + argv[0])
++        argv[0] = path
++        self.args = argv
++        self._done = False
++        try:
++            super().__init__(argv, maxread=maxread, env=env, **kwargs)
++        except OSError as exc:
++            raise ExceptionPexpect(str(exc)) from exc
++        self.delaybeforesend = self.delayafterread = None
++        self.terminated = False
++        self.child_fd = self.proc.stdin.fileno()
++        if self._probe:
++            try:
++                self._write(self._probe + b'\n')
++            except BaseException:
++                self.close()
++                raise
++
++    def __repr__(self):
++        if not hasattr(self, 'args'):
++            return object.__repr__(self)
++        state = f'with PID {self.pid}' if not self.terminated else 'finished'
++        return f"{self._label} {state} running {subprocess.list2cmdline(self.args)}"
++
++    def read_nonblocking(self, size=1, timeout=-1):
++        # PopenSpawn's stock loop busy-polls its reader thread. Block on the
++        # queue instead, periodically returning to Python to handle interrupts.
++        if timeout == -1:
++            timeout = self.timeout
++        deadline = None if timeout is None else time.monotonic() + timeout
++        while not self._buf:
++            if self._done:
++                self.flag_eof = True
++                raise EOF("Subprocess exited")
++            wait = 0.1 if deadline is None else max(0, min(0.1, deadline-time.monotonic()))
++            try:
++                data = self._read_queue.get(timeout=wait)
++            except Empty:
++                if deadline is not None and time.monotonic() >= deadline:
++                    raise TIMEOUT("Timed out waiting for subprocess output")
++                continue
++            self._done = data is None
++            self._buf = self._decoder.decode(data or b'', final=self._done)
++        out, self._buf = self._buf[:size], self._buf[size:]
++        self._log(out, 'read')
++        return out
++
++    def _write(self, data):
++        view = memoryview(data)
++        while view:
++            sent = self.proc.stdin.write(view)
++            if not sent:
++                raise BrokenPipeError('Subprocess input closed')
++            view = view[sent:]
++
++    @staticmethod
++    def _singular_input(data):
++        # The Windows Singular frontend discards the second line of a
++        # single pipe write. Keep the probe on the same physical line,
++        # before any trailing // comment and outside string literals.
++        quoted = escaped = False
++        for i, byte in enumerate(data):
++            if escaped:
++                escaped = False
++            elif quoted and byte == 92:
++                escaped = True
++            elif byte == 34:
++                quoted = not quoted
++            elif not quoted and data[i:i+2] == b'//':
++                data = data[:i]
++                break
++        data = data.rstrip()
++        if data and not data.endswith((b';', b'}')):
++            data += b';'
++        return data + b' '
++
++    def expect(self, *args, **kwargs):
++        i = super().expect(*args, **kwargs)
++        if self._singular and self._probe and self.before:
++            # Singular diagnostics repeat the input line.
++            self.before = self.before.replace(b' ' + self._probe, b'')
++        return i
++
++    def send(self, text):
++        text = self._coerce_send_string(text)
++        self._log(text, 'send')
++        data = self._encoder.encode(text, final=False)
++        if self._probe and data.endswith(b'\n'):
++            if self._singular:
++                data = self._singular_input(data)
++            data += self._probe + b'\n'
++        self._write(data)
++        return len(text)
++
++    def sendline(self, text=''):
++        return self.send(self._coerce_send_string(text) + self.linesep)
++
++    def isalive(self):
++        self.exitstatus = self.proc.poll()
++        self.terminated = self.exitstatus is not None
++        return not self.terminated
++
++    def close(self, force=True):
++        if self.closed:
++            return
++        try:
++            if self.isalive() and self.quit_string is not None:
++                try:
++                    text = self._coerce_send_string(self.quit_string)
++                    self._write(self._encoder.encode(text, final=False) + b'\n')
++                except (ValueError, OSError):
++                    pass
++            self.proc.stdin.close()
++            try:
++                self.proc.wait(timeout=0.4)
++            except subprocess.TimeoutExpired:
++                self.proc.terminate()
++                self.proc.wait(timeout=3)
++            self._read_thread.join(timeout=0.5)
++            self.proc.stdout.close()
++            self.exitstatus = self.proc.returncode
++        finally:
++            self.closed = self.terminated = True
++            self.child_fd = -1
++            _detached.discard(self)
++
++    def _keep_alive(self):
++        _detached.add(self)
++
++    def expect_peek(self, *args, **kwargs):
++        ret = self.expect(*args, **kwargs)
++        self._before = self.buffer_type()
++        self._before.write(self.before + self.after + self.buffer)
++        return ret
++
++    def expect_upto(self, *args, **kwargs):
++        ret = self.expect(*args, **kwargs)
++        self._before = self.buffer_type()
++        self._before.write(self.after + self.buffer)
++        return ret
+diff --git a/src/sage/parallel/_cloudpickle.py b/src/sage/parallel/_cloudpickle.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..29f3fa346796560df372b6bcea1c60429daad626
+--- /dev/null
++++ b/src/sage/parallel/_cloudpickle.py
+@@ -0,0 +1,20 @@
++"""Preserve Sage's registered reducers alongside support for local functions."""
++import copyreg
++from io import BytesIO
++
++import cloudpickle
++
++
++class SageCloudPickler(cloudpickle.Pickler):
++    def reducer_override(self, obj):
++        # A Sage dynamic class can carry non-picklable descriptors. Its
++        # metaclass registers the canonical reconstruction with copyreg.
++        if isinstance(obj, type) and type(obj) in copyreg.dispatch_table:
++            return copyreg.dispatch_table[type(obj)](obj)
++        return super().reducer_override(obj)
++
++
++def dumps(obj):
++    output = BytesIO()
++    SageCloudPickler(output).dump(obj)
++    return output.getvalue()
+diff --git a/src/sage/parallel/_spawn.py b/src/sage/parallel/_spawn.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..a84b73c99ab123e5dd5e45a922141eb3056cb3bf
+--- /dev/null
++++ b/src/sage/parallel/_spawn.py
+@@ -0,0 +1,131 @@
++"""
++One native Python process per Sage task on systems without fork.
++
++Start this file directly so an unguarded script or a notebook's main module
++is never run a second time. Only the parent creates the private task files.
++"""
++
++from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
++import json
++import os
++from pathlib import Path
++import subprocess
++import sys
++import tempfile
++import threading
++import time
++import traceback
++
++
++def _worker():
++    # The interpreter starts isolated. Restore the caller's module search
++    # path, including local packages needed by the submitted function.
++    with open(sys.argv[1], 'rb') as request:
++        sys.path[:] = json.loads(request.readline())
++        import cloudpickle
++        from sage.parallel._cloudpickle import dumps
++        try:
++            func, (args, kwargs), seed = cloudpickle.load(request)
++            from sage.misc.randstate import set_random_seed
++            set_random_seed(seed)
++            response = False, func(*args, **kwargs)
++        except BaseException as exc:
++            response = True, (exc, traceback.format_exc())
++    try:
++        data = dumps(response)
++    except BaseException:
++        kind = 'exception object' if response[0] else 'return value'
++        error = RuntimeError(f'cannot pickle {kind}')
++        data = dumps((True, (error, traceback.format_exc())))
++    Path(sys.argv[2]).write_bytes(data)
++
++
++def _run(request, timeout, stop):
++    with tempfile.TemporaryDirectory(prefix='sage-parallel-') as directory:
++        src, dst, out = (Path(directory) / name for name in ('input', 'result', 'stdout'))
++        src.write_bytes(request)
++        command = [sys.executable, '-I', '-B', '-u', '-X', 'utf8',
++                   os.path.abspath(__file__), src, dst]
++        expired = False
++        started = time.monotonic()
++        with out.open('wb') as stream, subprocess.Popen(
++                command, stdin=subprocess.DEVNULL, stdout=stream,
++                creationflags=subprocess.CREATE_NO_WINDOW) as process:
++            try:
++                while process.poll() is None:
++                    remaining = timeout - (time.monotonic() - started)
++                    if stop.is_set() or (timeout and remaining <= 0):
++                        expired = not stop.is_set()
++                        break
++                    try:
++                        process.wait(timeout=min(remaining, 0.1) if timeout else 0.1)
++                    except subprocess.TimeoutExpired:
++                        pass
++            finally:
++                if process.poll() is None:
++                    process.kill()
++                    process.wait()
++        output = out.read_text(encoding='utf-8', errors='replace')
++        data = dst.read_bytes() if not expired and dst.exists() else None
++        return process.pid, output, data, expired
++
++
++def parallel_iter(f, inputs, ncpus, timeout=0, verbose=False, reseed_rng=False):
++    """Evaluate normalized Sage inputs concurrently, preserving the fork API."""
++    from ._cloudpickle import dumps
++    from sage.misc.persist import loads
++    from sage.misc.prandom import getrandbits
++    from sage.misc.randstate import initial_seed
++
++    if ncpus < 1:
++        raise ValueError("ncpus must be positive")
++    if timeout < 0:
++        raise ValueError("timeout must be nonnegative")
++    path = json.dumps([s for s in sys.path if isinstance(s, str)]).encode() + b'\n'
++    todo = iter(inputs)
++    stop = threading.Event()
++    pending = {}
++    seed = initial_seed()
++    with ThreadPoolExecutor(max_workers=int(ncpus)) as workers:
++        try:
++            while True:
++                while len(pending) < ncpus:
++                    try:
++                        item = next(todo)
++                    except StopIteration:
++                        break
++                    if reseed_rng:
++                        seed = getrandbits(512)
++                    request = path + dumps((f, item, seed))
++                    pending[workers.submit(_run, request, timeout, stop)] = item
++                if not pending:
++                    break
++                completed, _ = wait(pending, timeout=0.1, return_when=FIRST_COMPLETED)
++                for future in completed:
++                    item = pending.pop(future)
++                    pid, output, data, expired = future.result()
++                    sys.stdout.write(output)
++                    if expired:
++                        if verbose:
++                            print(f"Killing subprocess {pid} with input {item} which took too long")
++                        result = "NO DATA (timed out)"
++                    elif data is None:
++                        result = "NO DATA"
++                    else:
++                        try:
++                            failed, result = loads(data, compress=False)
++                        except Exception as exc:
++                            result = f"INVALID DATA {exc}"
++                        else:
++                            if failed:
++                                error, trace = result
++                                raise error from RuntimeError(f"forked subprocess raised:\n{trace}")
++                    yield item, result
++        finally:
++            stop.set()
++            for future in pending:
++                future.cancel()
++
++
++if __name__ == '__main__':
++    _worker()
+diff --git a/src/sage/parallel/_spawn_map_reduce.py b/src/sage/parallel/_spawn_map_reduce.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..83b258fb3b83d911fe961d5cdc12daf83856ada7
+--- /dev/null
++++ b/src/sage/parallel/_spawn_map_reduce.py
+@@ -0,0 +1,62 @@
++"""Windows bootstrap for Sage's work-stealing map/reduce workers."""
++import msvcrt
++import os
++import subprocess
++from multiprocessing import context, reduction, spawn
++
++from ._cloudpickle import SageCloudPickler
++
++
++class Popen(subprocess.Popen):
++    """Start a multiprocessing worker without re-executing the user's script.
++
++    Preserve multiprocessing's own reducers for pipes and shared ctypes.
++    Cloudpickle also transports interactive functions inside the forest.
++    """
++    method = 'spawn'
++
++    def __init__(self, process):
++        prep = spawn.get_preparation_data(process.name)
++        prep.pop('init_main_from_path', None)
++        prep.pop('init_main_from_name', None)
++        read_fd, write_fd = os.pipe()
++        self._reader = os.fdopen(read_fd, 'rb')
++        command = spawn.get_command_line(parent_pid=os.getpid(),
++                                         pipe_handle=msvcrt.get_osfhandle(read_fd))
++        with os.fdopen(write_fd, 'wb', buffering=0) as writer:
++            try:
++                super().__init__(command, stdin=subprocess.DEVNULL,
++                                 creationflags=subprocess.CREATE_NO_WINDOW)
++                self.sentinel = int(self._handle)
++                context.set_spawning_popen(self)
++                try:
++                    reduction.dump(prep, writer)
++
++                    class WorkerPickler(SageCloudPickler):
++                        dispatch_table = {**SageCloudPickler.dispatch_table,
++                                          **reduction.ForkingPickler._extra_reducers}
++
++                    WorkerPickler(writer).dump(process)
++                finally:
++                    context.set_spawning_popen(None)
++            except BaseException:
++                if self.pid is not None:
++                    self.kill()
++                    self.wait()
++                self._reader.close()
++                raise
++
++    def duplicate_for_child(self, handle):
++        return reduction.duplicate(handle, self.sentinel)
++
++    def wait(self, timeout=None):
++        try:
++            status = super().wait(timeout)
++        except subprocess.TimeoutExpired:
++            return None
++        self._reader.close()
++        return status
++
++    def close(self):
++        self._reader.close()
++        self._handle.Close()
+diff --git a/src/sage/parallel/decorate.py b/src/sage/parallel/decorate.py
+index cf0201ff17bd5360a80f6686197e32ec5c66751a..2d62d6e96dfaee5ef0fab774fc4a80b610272630 100644
+--- a/src/sage/parallel/decorate.py
++++ b/src/sage/parallel/decorate.py
+@@ -2,6 +2,7 @@ r"""
+ Decorate interface for parallel computation
+ """
+ 
++import sys
+ import types
+ 
+ from sage.rings.integer import Integer
+@@ -61,9 +62,6 @@ class Parallel:
+             sage: P = sage.parallel.decorate.Parallel(); P
+             <sage.parallel.decorate.Parallel object at 0x...>
+         """
+-        # The default p_iter is currently the 'fork' implementation.
+-        # This has changed.
+-
+         self.p_iter = None
+ 
+         if isinstance(p_iter, (int, Integer)):
+@@ -73,7 +71,7 @@ class Parallel:
+             from .ncpus import ncpus as compute_ncpus
+             ncpus = compute_ncpus()
+ 
+-        if p_iter == 'fork':
++        if p_iter == 'fork' or (p_iter == 'multiprocessing' and sys.platform == 'win32'):
+             from .use_fork import p_iter_fork
+             self.p_iter = p_iter_fork(ncpus, **kwds)
+         elif p_iter == 'multiprocessing':
+@@ -301,7 +299,7 @@ def parallel(p_iter='fork', ncpus=None, **kwds):
+     INPUT:
+ 
+     - ``p_iter`` -- parallel iterator function or string:
+-      - ``'fork'`` -- (default) use a new forked subprocess for each input
++      - ``'fork'`` -- (default) use a separate subprocess for each input
+       - ``'multiprocessing'`` -- use multiprocessing library
+       - ``'reference'`` -- use a fake serial reference implementation
+     - ``ncpus`` -- integer; maximal number of subprocesses to use at the same time
+@@ -309,6 +307,11 @@ def parallel(p_iter='fork', ncpus=None, **kwds):
+       by ``'fork'``; zero means not at all)
+     - ``reseed_rng``: reseed the rng (random number generator) in each subprocess
+ 
++    On Windows the two process backends use fresh native Python interpreters.
++    Functions, their captured variables, inputs and results must be serializable
++    with ``cloudpickle``. Each timeout includes interpreter startup. The new
++    process cannot share live interfaces with the parent process.
++
+     .. warning::
+ 
+          If you use anything but ``'fork'`` above, then a whole new
+diff --git a/src/sage/parallel/map_reduce.py b/src/sage/parallel/map_reduce.py
+index 19572ea42b6a0f828fbc9b8b2862132956e273fd..99cc716770ea103d0989d2c5eb11d6bc589be75d 100644
+--- a/src/sage/parallel/map_reduce.py
++++ b/src/sage/parallel/map_reduce.py
+@@ -585,9 +585,8 @@ ch.setFormatter(formatter)
+ logger.addHandler(ch)
+ 
+ 
+-# Set up a multiprocessing context to use for this modules (using the
+-# 'fork' method which is basically same as on Python 2)
+-mp = mp.get_context('fork')
++# Native Windows has spawn but no fork.
++mp = mp.get_context('spawn' if sys.platform == 'win32' else 'fork')
+ 
+ 
+ def proc_number(max_proc=None):
+@@ -1162,6 +1161,19 @@ class RESetMapReduce:
+         for w in self._workers:
+             w.start()
+ 
++    def _next_result(self, timeout=None):
++        """Avoid waiting forever if a Windows worker exits without a result."""
++        if sys.platform != 'win32':
++            return self._results.get(timeout=timeout)
++        while not self._aborted.value:
++            try:
++                return self._results.get(timeout=0.1)
++            except queue.Empty:
++                for worker in self._workers:
++                    if worker.exitcode:
++                        raise RuntimeError(f"{worker.name} exited with status {worker.exitcode}")
++        raise AbortError
++
+     def get_results(self, timeout=None):
+         r"""
+         Get the results from the queue.
+@@ -1191,7 +1203,7 @@ class RESetMapReduce:
+                 logger.debug('Waiting on results; active_proc: {}, '
+                              'timeout: {}, aborted: {}'.format(
+                                  active_proc, timeout, self._aborted.value))
+-                newres = self._results.get(timeout=timeout)
++                newres = self._next_result(timeout=timeout)
+             except queue.Empty:
+                 logger.debug('Timed out waiting for results; aborting')
+                 # If we timed out here then the abort timer should have
+@@ -1248,7 +1260,10 @@ class RESetMapReduce:
+             logger.debug("Killing worker processes...")
+             for worker in self._workers:
+                 logger.debug(f"Terminating {worker.name}")
+-                worker.terminate()
++                if worker.pid is not None:
++                    worker.terminate()
++                    if sys.platform == 'win32':
++                        worker.join()
+             logger.debug("Killing done")
+ 
+         del self._results, self._active_tasks, self._done
+@@ -1464,6 +1479,25 @@ class RESetMapReduce:
+         """
+         self._profile = profile
+         self.setup_workers(max_proc, reduce_locally)
++        if sys.platform == 'win32':
++            from threading import Timer
++            timer = Timer(float(timeout), self.abort) if timeout is not None else None
++            try:
++                self.start_workers()
++                if timer is not None:
++                    timer.start()
++                self.result = self.get_results()
++            except BaseException:
++                self._aborted.value = True
++                raise
++            finally:
++                if timer is not None and timer.ident is not None:
++                    timer.cancel()
++                    timer.join()
++                self.finish()
++            if self._aborted.value:
++                raise AbortError
++            return self.result
+         self.start_workers()
+         if timeout is not None:
+             from threading import Timer
+@@ -1569,6 +1603,17 @@ class RESetMapReduceWorker(mp.Process):
+       * ``False`` -- results are sent back after each finished branches, when
+         the process is asking for more work.
+     """
++    if sys.platform == 'win32':
++        @staticmethod
++        def _Popen(process_obj):
++            from ._spawn_map_reduce import Popen
++            return Popen(process_obj)
++
++        def __getstate__(self):
++            # Peers already running are referenced through their queues and
++            # pipes. Their parent-side process handles must not be copied.
++            return {**vars(self), '_popen': None, '_sentinel': None}
++
+     def __init__(self, mapred, iproc, reduce_locally):
+         r"""
+         TESTS::
+@@ -1767,6 +1812,9 @@ class RESetMapReduceWorker(mp.Process):
+         self._stats[3] = 0
+         logger.debug("Launching thief")
+         self._thief = Thread(target=self._thief, name='Thief')
++        if sys.platform == 'win32':
++            # An uncaught exception in the worker must also end the thief.
++            self._thief.daemon = True
+         self._thief.start()
+         self._res = reduce_init()
+ 
+@@ -2017,15 +2065,19 @@ class RESetParallelIterator(RESetMapReduce):
+             65533
+         """
+         self.setup_workers(reduce_locally=False)
+-        self.start_workers()
+-        active_proc = self._nprocess
+-        while True:
+-            newres = self._results.get()
+-            if newres is not None:
+-                logger.debug("Got some results")
+-                yield from newres
+-            else:
+-                active_proc -= 1
+-                if active_proc == 0:
+-                    break
+-        self.finish()
++        try:
++            self.start_workers()
++            active_proc = self._nprocess
++            while active_proc:
++                newres = self._next_result()
++                if newres is not None:
++                    logger.debug("Got some results")
++                    yield from newres
++                else:
++                    active_proc -= 1
++        except BaseException:
++            self._aborted.value = True
++            raise
++        finally:
++            if hasattr(self, '_workers'):
++                self.finish()
+diff --git a/src/sage/parallel/multiprocessing_sage.py b/src/sage/parallel/multiprocessing_sage.py
+index ab2ee3f95eea4a7f694d0a2f076ef27abafe9bf1..869b0aaa4e5e367e9e58a0ca8d0cb8b0428886fb 100644
+--- a/src/sage/parallel/multiprocessing_sage.py
++++ b/src/sage/parallel/multiprocessing_sage.py
+@@ -13,6 +13,7 @@ Parallel Iterator built using Python's multiprocessing module
+ 
+ from multiprocessing import Pool
+ from functools import partial
++import sys
+ from sage.misc.fpickle import pickle_function, call_pickled_function
+ from . import ncpus
+ 
+@@ -65,6 +66,10 @@ def parallel_iter(processes, f, inputs):
+     """
+     if processes == 0:
+         processes = ncpus.ncpus()
++    if sys.platform == 'win32':
++        from ._spawn import parallel_iter as spawn_iter
++        yield from spawn_iter(f, inputs, processes)
++        return
+     p = Pool(processes)
+     fp = pickle_function(f)
+ 
+diff --git a/src/sage/parallel/use_fork.py b/src/sage/parallel/use_fork.py
+index ca770ed1d0a3cb2009e9f5c7ec07a92a8e8f2117..2d2c447a9b9799c24ea217ee16163b304cf19de9 100644
+--- a/src/sage/parallel/use_fork.py
++++ b/src/sage/parallel/use_fork.py
+@@ -19,8 +19,8 @@ from shutil import rmtree
+ 
+ if sys.platform != 'win32':
+     from cysignals.alarm import AlarmInterrupt, alarm, cancel_alarm
++    from sage.interfaces.process import ContainChildren
+ 
+-from sage.interfaces.process import ContainChildren
+ from sage.misc.timing import walltime
+ 
+ from sage.misc.randstate import set_random_seed
+@@ -211,8 +211,13 @@ class p_iter_fork:
+             ...
+             RuntimeError: cannot pickle return value
+         """
++        if sys.platform == 'win32':
++            from ._spawn import parallel_iter
++            yield from parallel_iter(f, inputs, self.ncpus, self.timeout,
++                                     self.verbose, self.reseed_rng)
++            return
++
+         import os
+-        import sys
+         import signal
+         from sage.misc.persist import loads
+         from sage.misc.temporary_file import tmp_dir

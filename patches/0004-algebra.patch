@@ -1,0 +1,613 @@
+diff --git a/src/sage/rings/padics/meson.build b/src/sage/rings/padics/meson.build
+index ad57fb8d2363e2f8ee527edaf836e44a019ae2bc..e0884fd15bcfd99723cb2982573fd79f2dce5d38 100644
+--- a/src/sage/rings/padics/meson.build
++++ b/src/sage/rings/padics/meson.build
+@@ -130,8 +130,8 @@ foreach name, pyx : extension_data
+     ]
+   elif name == 'padic_relaxed_element'
+     deps += [flint]
+-    if is_windows
+-      # error C2143: syntax error: missing ')' before '*'
++    if is_windows and cc.get_argument_syntax() == 'msvc'
++      # C2143 with MSVC. MinGW-w64 can compile the FLINT linkage.
+       continue
+     endif
+   endif
+diff --git a/src/sage/rings/polynomial/laurent_polynomial.pyx b/src/sage/rings/polynomial/laurent_polynomial.pyx
+index bf34d72522ae5f642c81eedfa1681ba82227cda3..0bac8323993fce6a86886269ab1fde57c219b932 100644
+--- a/src/sage/rings/polynomial/laurent_polynomial.pyx
++++ b/src/sage/rings/polynomial/laurent_polynomial.pyx
+@@ -715,10 +715,10 @@ cdef class LaurentPolynomial_univariate(LaurentPolynomial):
+         """
+         # we reimplement below the hash of polynomials to handle negative
+         # degrees
+-        cdef long result = 0
+-        cdef long result_mon
++        cdef size_t result = 0
++        cdef size_t result_mon
+         cdef int i, j
+-        cdef long var_hash_name = hash(self.__u._parent._names[0])
++        cdef size_t var_hash_name = hash(self.__u._parent._names[0])
+         for i in range(self.__u.degree()+1):
+             result_mon = hash(self.__u[i])
+             if result_mon:
+@@ -730,7 +730,7 @@ cdef class LaurentPolynomial_univariate(LaurentPolynomial):
+                     result_mon = (1000003 * result_mon) ^ var_hash_name
+                     result_mon = (700005 * result_mon) ^ j
+                 result += result_mon
+-        return result
++        return -2 if <Py_hash_t>result == -1 else <Py_hash_t>result
+ 
+     def __getitem__(self, i):
+         """
+diff --git a/src/sage/rings/polynomial/laurent_polynomial_mpair.pyx b/src/sage/rings/polynomial/laurent_polynomial_mpair.pyx
+index 1864642e05617e3f89cc09c38c2b3c0b6f171227..1346402e6eac015ac90a2cc7dc1756fa19a0dee0 100644
+--- a/src/sage/rings/polynomial/laurent_polynomial_mpair.pyx
++++ b/src/sage/rings/polynomial/laurent_polynomial_mpair.pyx
+@@ -198,26 +198,26 @@ cdef class LaurentPolynomial_mpair(LaurentPolynomial):
+         """
+         # we reimplement the hash from multipolynomial to handle negative exponents
+         # (see multi_polynomial.pyx)
+-        cdef long result = 0
++        cdef size_t result = 0
+         cdef long exponent
+         cdef list var_name_hash = [hash(v) for v in self._parent.variable_names()]
+         cdef int p
+         cdef int n = len(var_name_hash)
+-        cdef long c_hash
++        cdef size_t c_hash
+         for m, c in self._poly.iterator_exp_coeff():
+             c_hash = hash(c)
+             if c_hash != 0:
+                 for p in range(n):
+                     exponent = m[p] + self._mon[p]
+                     if exponent > 0:
+-                        c_hash = (1000003 * c_hash) ^ var_name_hash[p]
++                        c_hash = (1000003 * c_hash) ^ <size_t><Py_hash_t>var_name_hash[p]
+                         c_hash = (1000003 * c_hash) ^ exponent
+                     elif exponent < 0:
+-                        c_hash = (1000003 * c_hash) ^ var_name_hash[p]
++                        c_hash = (1000003 * c_hash) ^ <size_t><Py_hash_t>var_name_hash[p]
+                         c_hash = (700005 * c_hash) ^ exponent
+                 result += c_hash
+ 
+-        return result
++        return -2 if <Py_hash_t>result == -1 else <Py_hash_t>result
+ 
+     def _im_gens_(self, codomain, im_gens, base_map=None):
+         """
+diff --git a/src/sage/rings/polynomial/multi_polynomial.pyx b/src/sage/rings/polynomial/multi_polynomial.pyx
+index ff6d5915f4c84195c917db703cdf4223c334d11c..8e55587ca80aae54754dc78f72296f9a1bce1139 100644
+--- a/src/sage/rings/polynomial/multi_polynomial.pyx
++++ b/src/sage/rings/polynomial/multi_polynomial.pyx
+@@ -729,33 +729,15 @@ cdef class MPolynomial(CommutativePolynomial):
+             ...
+             TypeError: unhashable type: 'sage.rings.padics.qadic_flint_CR.qAdicCappedRelativeElement'
+         """
+-        cdef long result = 0 # store it in a c-int and just let the overflowing additions wrap
+-        cdef long result_mon
+-        var_name_hash = [hash(v) for v in self._parent.variable_names()]
+-        cdef long c_hash
+-        for m, c in self.monomial_coefficients().items():
+-            #  I'm assuming (incorrectly) that hashes of zero indicate that the element is 0.
+-            # This assumption is not true, but I think it is true enough for the purposes and it
+-            # it allows us to write fast code that omits terms with 0 coefficients.  This is
+-            # important if we want to maintain the '==' relationship with sparse polys.
+-            c_hash = hash(c)
+-            if c_hash != 0: # this is always going to be true, because we are sparse (correct?)
+-                # Hash (self[i], gen_a, exp_a, gen_b, exp_b, gen_c, exp_c, ...) as a tuple according to the algorithm.
+-                # I omit gen,exp pairs where the exponent is zero.
+-                result_mon = c_hash
+-                for p in m.nonzero_positions():
+-                    result_mon = (1000003 * result_mon) ^ var_name_hash[p]
+-                    result_mon = (1000003 * result_mon) ^ m[p]
+-                result += result_mon
+-        if result == -1:
+-            return -2
+-        return result
++        # Retain the Cython vtable signature for existing binary extensions.
++        cdef long h = <long>_polynomial_hash(self)
++        return -2 if h == -1 else h
+ 
+     # you may have to replicate this boilerplate code in derived classes if you override
+     # __richcmp__.  The python documentation at  https://docs.python.org/api/type-structs.html
+     # explains how __richcmp__, __hash__, and __cmp__ are tied together.
+     def __hash__(self):
+-        return self._hash_c()
++        return _polynomial_hash(self)
+ 
+     def args(self):
+         r"""
+@@ -3190,3 +3172,27 @@ cdef class MPolynomial_libsingular(MPolynomial):
+         sage: len(sage.rings.polynomial.multi_polynomial.MPolynomial_libsingular.__subclasses__()) <= 1
+         True
+     """
++
++
++cdef Py_hash_t _polynomial_hash(MPolynomial self) except -1:
++    cdef size_t result = 0
++    cdef size_t result_mon
++    var_name_hash = [hash(v) for v in self._parent.variable_names()]
++    cdef size_t c_hash
++    for m, c in self.monomial_coefficients().items():
++        #  I'm assuming (incorrectly) that hashes of zero indicate that the element is 0.
++        # This assumption is not true, but I think it is true enough for the purposes and it
++        # it allows us to write fast code that omits terms with 0 coefficients.  This is
++        # important if we want to maintain the '==' relationship with sparse polys.
++        c_hash = hash(c)
++        if c_hash != 0: # this is always going to be true, because we are sparse (correct?)
++            # Hash (self[i], gen_a, exp_a, gen_b, exp_b, gen_c, exp_c, ...) as a tuple according to the algorithm.
++            # I omit gen,exp pairs where the exponent is zero.
++            result_mon = c_hash
++            for p in m.nonzero_positions():
++                result_mon = (1000003 * result_mon) ^ <size_t><Py_hash_t>var_name_hash[p]
++                result_mon = (1000003 * result_mon) ^ <size_t><Py_hash_t>m[p]
++            result += result_mon
++    if <Py_hash_t>result == -1:
++        return -2
++    return <Py_hash_t>result
+diff --git a/src/sage/rings/polynomial/multi_polynomial_libsingular.pyx b/src/sage/rings/polynomial/multi_polynomial_libsingular.pyx
+index 9ba528f6bce4f5b03e17b9dd631c9638d6cbd5fb..5971835c05bffacd47afc6480ee8dc689827178c 100644
+--- a/src/sage/rings/polynomial/multi_polynomial_libsingular.pyx
++++ b/src/sage/rings/polynomial/multi_polynomial_libsingular.pyx
+@@ -257,7 +257,7 @@ from sage.misc.sage_eval import sage_eval
+ 
+ import sage.rings.polynomial.polynomial_singular_interface
+ 
+-cimport cypari2.gen
++from cypari2.gen import Gen as _PariGen
+ from sage.rings.polynomial import polynomial_element
+ 
+ permstore=[]
+@@ -1006,7 +1006,7 @@ cdef class MPolynomialRing_libsingular(MPolynomialRing_base):
+                 gens_map = dict(zip(Q.variable_names(),self.gens()[:Q.ngens()]))
+                 return eval(str(element),gens_map)
+ 
+-        if isinstance(element, (sage.interfaces.abc.SingularElement, cypari2.gen.Gen)):
++        if isinstance(element, (sage.interfaces.abc.SingularElement, _PariGen)):
+             element = str(element)
+         elif isinstance(element, sage.interfaces.abc.Macaulay2Element):
+             element = element.external_string()
+@@ -2230,7 +2230,7 @@ cdef class MPolynomial_libsingular(MPolynomial_libsingular_base):
+             sage: d[R.0]
+             12
+         """
+-        return self._hash_c()
++        return _polynomial_hash(self)
+ 
+     cpdef _richcmp_(left, right, int op):
+         """
+@@ -3352,33 +3352,9 @@ cdef class MPolynomial_libsingular(MPolynomial_libsingular_base):
+         """
+         See ``self.__hash__``
+         """
+-        cdef poly *p = self._poly
+-        cdef ring *r = self._parent_ring
+-        cdef int n
+-        cdef int v
+-        if r!=currRing: rChangeCurrRing(r)
+-        base = self._parent._base
+-        cdef long result = 0 # store it in a c-int and just let the overflowing additions wrap
+-        cdef long result_mon
+-        var_name_hash = [hash(vn) for vn in self._parent.variable_names()]
+-        cdef long c_hash
+-        while p:
+-            c_hash = hash(si2sa(p_GetCoeff(p, r), r, base))
+-            if c_hash != 0: # this is always going to be true, because we are sparse (correct?)
+-                # Hash (self[i], gen_a, exp_a, gen_b, exp_b, gen_c, exp_c, ...) as a tuple according to the algorithm.
+-                # I omit gen,exp pairs where the exponent is zero.
+-                result_mon = c_hash
+-                for v from 1 <= v <= r.N:
+-                    n = p_GetExp(p,v,r)
+-                    if n!=0:
+-                        result_mon = (1000003 * result_mon) ^ var_name_hash[v-1]
+-                        result_mon = (1000003 * result_mon) ^ n
+-                result += result_mon
+-
+-            p = pNext(p)
+-        if result == -1:
+-            return -2
+-        return result
++        # Retain the Cython vtable signature for existing binary extensions.
++        cdef long h = <long>_polynomial_hash(self)
++        return -2 if h == -1 else h
+ 
+     def __getitem__(self, x):
+         """
+@@ -6533,3 +6509,33 @@ cdef inline MPolynomial_libsingular new_MP(MPolynomialRing_libsingular parent, p
+ 
+ cdef poly *MPolynomial_libsingular_get_element(object self) noexcept:
+     return (<MPolynomial_libsingular>self)._poly
++
++
++cdef Py_hash_t _polynomial_hash(MPolynomial_libsingular self) except -1:
++    cdef poly *p = self._poly
++    cdef ring *r = self._parent_ring
++    cdef int n
++    cdef int v
++    if r!=currRing: rChangeCurrRing(r)
++    base = self._parent._base
++    cdef size_t result = 0
++    cdef size_t result_mon
++    var_name_hash = [hash(vn) for vn in self._parent.variable_names()]
++    cdef size_t c_hash
++    while p:
++        c_hash = hash(si2sa(p_GetCoeff(p, r), r, base))
++        if c_hash != 0: # this is always going to be true, because we are sparse (correct?)
++            # Hash (self[i], gen_a, exp_a, gen_b, exp_b, gen_c, exp_c, ...) as a tuple according to the algorithm.
++            # I omit gen,exp pairs where the exponent is zero.
++            result_mon = c_hash
++            for v from 1 <= v <= r.N:
++                n = p_GetExp(p,v,r)
++                if n!=0:
++                    result_mon = (1000003 * result_mon) ^ <size_t><Py_hash_t>var_name_hash[v-1]
++                    result_mon = (1000003 * result_mon) ^ n
++            result += result_mon
++
++        p = pNext(p)
++    if <Py_hash_t>result == -1:
++        return -2
++    return <Py_hash_t>result
+diff --git a/src/sage/rings/polynomial/ore_polynomial_element.pyx b/src/sage/rings/polynomial/ore_polynomial_element.pyx
+index e018c01b698f71f135e56d30964c0e538cf38969..d4163a1cbb0f41170db3e74ead9ad851abdb2082 100644
+--- a/src/sage/rings/polynomial/ore_polynomial_element.pyx
++++ b/src/sage/rings/polynomial/ore_polynomial_element.pyx
+@@ -2290,28 +2290,12 @@ cdef class OrePolynomial_generic_dense(OrePolynomial):
+ 
+             This is an internal method. Use :meth:`__hash__` instead.
+         """
+-        # todo - come up with a way to create hashes of zero that
+-        # that do not incorrectly indicate that the element is 0.
+-        cdef long result = 0
+-        cdef long result_mon
+-        cdef long c_hash
+-        cdef long var_name_hash = 0
+-        cdef int i
+-        for i in range(len(self._coeffs)):
+-            if i == 1:
+-                var_name_hash = hash(self._parent._names[0])
+-            c_hash = hash(self._coeffs[i])
+-            if c_hash != 0:
+-                if i == 0:
+-                    result += c_hash
+-                else:
+-                    result_mon = c_hash
+-                    result_mon = (1000003 * result_mon) ^ var_name_hash
+-                    result_mon = (1000003 * result_mon) ^ i
+-                    result += result_mon
+-        if result == -1:
+-            return -2
+-        return result
++        # Retain the Cython vtable signature for existing binary extensions.
++        cdef long h = <long>_polynomial_hash(self)
++        return -2 if h == -1 else h
++
++    def __hash__(self):
++        return _polynomial_hash(self)
+ 
+     cdef OrePolynomial _new_c(self, list coeffs, Parent P, char check=0):
+         r"""
+@@ -3101,3 +3085,28 @@ cdef class OrePolynomialBaseringInjection(Morphism):
+               To:   Finite Field in t of size 5^3
+         """
+         return ConstantOrePolynomialSection(self._codomain, self.domain())
++
++
++cdef Py_ssize_t _polynomial_hash(OrePolynomial_generic_dense self) except -1:
++    # todo - come up with a way to create hashes of zero that
++    # that do not incorrectly indicate that the element is 0.
++    cdef size_t result = 0
++    cdef size_t result_mon
++    cdef size_t c_hash
++    cdef size_t var_name_hash = 0
++    cdef int i
++    for i in range(len(self._coeffs)):
++        if i == 1:
++            var_name_hash = hash(self._parent._names[0])
++        c_hash = hash(self._coeffs[i])
++        if c_hash != 0:
++            if i == 0:
++                result += c_hash
++            else:
++                result_mon = c_hash
++                result_mon = (1000003 * result_mon) ^ var_name_hash
++                result_mon = (1000003 * result_mon) ^ i
++                result += result_mon
++    if <Py_ssize_t>result == -1:
++        return -2
++    return <Py_ssize_t>result
+diff --git a/src/sage/rings/polynomial/plural.pyx b/src/sage/rings/polynomial/plural.pyx
+index de7e7854db232b860857a588ff4e0e07896636a2..c99e84357ddabfc27330e40f0551be5c95487749 100644
+--- a/src/sage/rings/polynomial/plural.pyx
++++ b/src/sage/rings/polynomial/plural.pyx
+@@ -644,7 +644,7 @@ cdef class NCPolynomialRing_plural(Ring):
+             sage: {P:2}[P]            # indirect doctest
+             2
+         """
+-        return <Py_hash_t> <void *> self
++        return <Py_ssize_t> <void *> self
+ 
+     def __pow__(self, n, _):
+         """
+@@ -1481,7 +1481,7 @@ cdef class NCPolynomial_plural(RingElement):
+             sage: d[R.0]
+             12
+         """
+-        return self._hash_c()
++        return _polynomial_hash(self)
+ 
+     cpdef _richcmp_(left, right, int op):
+         """
+@@ -2365,36 +2365,9 @@ cdef class NCPolynomial_plural(RingElement):
+         """
+         See :meth:`__hash__`
+         """
+-        cdef poly *p
+-        cdef ring *r
+-        cdef int n
+-        cdef int v
+-        r = (<NCPolynomialRing_plural>self._parent)._ring
+-        if r != currRing:
+-            rChangeCurrRing(r)
+-        base = (<NCPolynomialRing_plural>self._parent)._base
+-        p = self._poly
+-        cdef long result = 0  # store it in a c-int and just let the overflowing additions wrap
+-        cdef long result_mon
+-        var_name_hash = [hash(vn) for vn in self._parent.variable_names()]
+-        cdef long c_hash
+-        while p:
+-            c_hash = hash(si2sa(p_GetCoeff(p, r), r, base))
+-            if c_hash != 0:  # this is always going to be true, because we are sparse (correct?)
+-                # Hash (self[i], gen_a, exp_a, gen_b, exp_b, gen_c, exp_c, ...) as a tuple according to the algorithm.
+-                # I omit gen,exp pairs where the exponent is zero.
+-                result_mon = c_hash
+-                for v from 1 <= v <= r.N:
+-                    n = p_GetExp(p, v, r)
+-                    if n!=0:
+-                        result_mon = (1000003 * result_mon) ^ var_name_hash[v-1]
+-                        result_mon = (1000003 * result_mon) ^ n
+-                result += result_mon
+-
+-            p = pNext(p)
+-        if result == -1:
+-            return -2
+-        return result
++        # Retain the Cython vtable signature for existing binary extensions.
++        cdef long h = <long>_polynomial_hash(self)
++        return -2 if h == -1 else h
+ 
+     def __getitem__(self, x):
+         """
+@@ -3216,3 +3189,36 @@ cdef poly *addwithcarry(poly *tempvector, poly *maxvector, int pos, ring *_ring)
+         tempvector = addwithcarry(tempvector, maxvector, pos + 1, _ring)
+     p_Setm(tempvector, _ring)
+     return tempvector
++
++
++cdef Py_ssize_t _polynomial_hash(NCPolynomial_plural self) except -1:
++    cdef poly *p
++    cdef ring *r
++    cdef int n
++    cdef int v
++    r = (<NCPolynomialRing_plural>self._parent)._ring
++    if r != currRing:
++        rChangeCurrRing(r)
++    base = (<NCPolynomialRing_plural>self._parent)._base
++    p = self._poly
++    cdef size_t result = 0
++    cdef size_t result_mon
++    var_name_hash = [hash(vn) for vn in self._parent.variable_names()]
++    cdef size_t c_hash
++    while p:
++        c_hash = hash(si2sa(p_GetCoeff(p, r), r, base))
++        if c_hash != 0:  # this is always going to be true, because we are sparse (correct?)
++            # Hash (self[i], gen_a, exp_a, gen_b, exp_b, gen_c, exp_c, ...) as a tuple according to the algorithm.
++            # I omit gen,exp pairs where the exponent is zero.
++            result_mon = c_hash
++            for v from 1 <= v <= r.N:
++                n = p_GetExp(p, v, r)
++                if n!=0:
++                    result_mon = (1000003 * result_mon) ^ <size_t><Py_ssize_t>var_name_hash[v-1]
++                    result_mon = (1000003 * result_mon) ^ n
++            result += result_mon
++
++        p = pNext(p)
++    if <Py_ssize_t>result == -1:
++        return -2
++    return <Py_ssize_t>result
+diff --git a/src/sage/rings/polynomial/polynomial_element.pyx b/src/sage/rings/polynomial/polynomial_element.pyx
+index 464bad2afb58ccf244bd1f2e5b946c771e1240af..3f49805b9dd38a66e57458bc2f905fb55ea22df4 100644
+--- a/src/sage/rings/polynomial/polynomial_element.pyx
++++ b/src/sage/rings/polynomial/polynomial_element.pyx
+@@ -1202,7 +1202,7 @@ cdef class Polynomial(CommutativePolynomial):
+         return (self._parent,) + tuple(self)
+ 
+     def __hash__(self):
+-        return self._hash_c()
++        return _polynomial_hash(self)
+ 
+     cdef long _hash_c(self) except -1:
+         """
+@@ -1240,32 +1240,9 @@ cdef class Polynomial(CommutativePolynomial):
+             ...
+             TypeError: unhashable type: 'sage.rings.padics.qadic_flint_CR.qAdicCappedRelativeElement'
+         """
+-        cdef long result = 0 # store it in a c-int and just let the overflowing additions wrap
+-        cdef long result_mon
+-        cdef long c_hash
+-        cdef long var_name_hash
+-        cdef int i
+-        for i from 0<= i <= self.degree():
+-            if i == 1:
+-                # we delay the hashing until now to not waste it on a constant poly
+-                var_name_hash = hash(self._parent._names[0])
+-            # I'm assuming (incorrectly) that hashes of zero indicate that the element is 0.
+-            # This assumption is not true, but I think it is true enough for the purposes and it
+-            # it allows us to write fast code that omits terms with 0 coefficients.  This is
+-            # important if we want to maintain the '==' relationship with sparse polys.
+-            c_hash = hash(self.get_unsafe(i))
+-            if c_hash != 0:
+-                if i == 0:
+-                    result += c_hash
+-                else:
+-                    # Hash (self[i], generator, i) as a tuple according to the algorithm.
+-                    result_mon = c_hash
+-                    result_mon = (1000003 * result_mon) ^ var_name_hash
+-                    result_mon = (1000003 * result_mon) ^ i
+-                    result += result_mon
+-        if result == -1:
+-            return -2
+-        return result
++        # Retain the Cython vtable signature for existing binary extensions.
++        cdef long h = <long>_polynomial_hash(self)
++        return -2 if h == -1 else h
+ 
+     def _im_gens_(self, codomain, im_gens, base_map=None):
+         """
+@@ -12228,7 +12205,7 @@ cdef class Polynomial_generic_dense(Polynomial):
+             n -= 1
+ 
+     def __hash__(self):
+-        return self._hash_c()
++        return _polynomial_hash(self)
+ 
+     @cython.boundscheck(False)
+     @cython.wraparound(False)
+@@ -13228,3 +13205,32 @@ cpdef bint polynomial_is_variable(x) noexcept:
+     if isinstance(x, MPolynomial):
+         return x.is_gen()
+     return False
++
++
++cdef Py_hash_t _polynomial_hash(Polynomial self) except -1:
++    cdef size_t result = 0
++    cdef size_t result_mon
++    cdef size_t c_hash
++    cdef size_t var_name_hash
++    cdef int i
++    for i from 0<= i <= self.degree():
++        if i == 1:
++            # we delay the hashing until now to not waste it on a constant poly
++            var_name_hash = hash(self._parent._names[0])
++        # I'm assuming (incorrectly) that hashes of zero indicate that the element is 0.
++        # This assumption is not true, but I think it is true enough for the purposes and it
++        # it allows us to write fast code that omits terms with 0 coefficients.  This is
++        # important if we want to maintain the '==' relationship with sparse polys.
++        c_hash = hash(self.get_unsafe(i))
++        if c_hash != 0:
++            if i == 0:
++                result += c_hash
++            else:
++                # Hash (self[i], generator, i) as a tuple according to the algorithm.
++                result_mon = c_hash
++                result_mon = (1000003 * result_mon) ^ var_name_hash
++                result_mon = (1000003 * result_mon) ^ i
++                result += result_mon
++    if <Py_hash_t>result == -1:
++        return -2
++    return <Py_hash_t>result
+diff --git a/src/sage/rings/polynomial/polynomial_template.pxi b/src/sage/rings/polynomial/polynomial_template.pxi
+index 9806c961f6df8835daafac4ca0b8705029893fd1..1da727d92ab32d722e572b4f6d31166b8bf447de 100644
+--- a/src/sage/rings/polynomial/polynomial_template.pxi
++++ b/src/sage/rings/polynomial/polynomial_template.pxi
+@@ -20,7 +20,7 @@ from sage.structure.element import coerce_binop
+ from sage.structure.richcmp cimport rich_to_bool
+ from sage.rings.fraction_field_element import FractionFieldElement
+ from sage.rings.integer cimport Integer
+-from cypari2.gen cimport Gen as pari_gen
++from cypari2.gen import Gen as pari_gen
+ 
+ import operator
+ 
+@@ -177,7 +177,7 @@ cdef class Polynomial_template(Polynomial):
+             self.__class__.__init__(self, parent, x, check=check, is_gen=is_gen, construct=construct)
+ 
+     def get_cparent(self):
+-        return <long> self._cparent
++        return <Py_ssize_t> self._cparent
+ 
+     def __reduce__(self):
+         """
+@@ -560,10 +560,10 @@ cdef class Polynomial_template(Polynomial):
+             sage: {x:1}
+             {x: 1}
+         """
+-        cdef long result = 0 # store it in a c-int and just let the overflowing additions wrap
+-        cdef long result_mon
+-        cdef long c_hash
+-        cdef long var_name_hash
++        cdef size_t result = 0
++        cdef size_t result_mon
++        cdef size_t c_hash
++        cdef size_t var_name_hash
+         cdef int i
+         for i from 0<= i <= self.degree():
+             if i == 1:
+@@ -583,9 +583,9 @@ cdef class Polynomial_template(Polynomial):
+                     result_mon = (1000003 * result_mon) ^ var_name_hash
+                     result_mon = (1000003 * result_mon) ^ i
+                     result += result_mon
+-        if result == -1:
++        if <Py_ssize_t>result == -1:
+             return -2
+-        return result
++        return <Py_ssize_t>result
+ 
+     def __pow__(self, ee, modulus):
+         """
+diff --git a/src/sage/symbolic/expression.pyx b/src/sage/symbolic/expression.pyx
+index 562bc8e0c1b2c7e4b2aa27365e51bb861dc6b363..22bb48a9fba1c97e60ff737410a97f733d8644ec 100644
+--- a/src/sage/symbolic/expression.pyx
++++ b/src/sage/symbolic/expression.pyx
+@@ -366,7 +366,7 @@ More sanity tests::
+ 
+ cimport cython
+ from cysignals.signals cimport sig_on, sig_off
+-from sage.ext.cplusplus cimport ccrepr, ccreadstr
++from sage.ext.cplusplus cimport ccbytes, ccrepr, ccreadstr
+ 
+ from copy import copy
+ 
+@@ -738,7 +738,7 @@ cdef class Expression(Expression_abc):
+          * 0  - as pickle version number
+                 in case we decide to change the pickle format in the feature
+          * names of symbols of this expression
+-         * a string representation of ``self`` stored in a Pynac archive.
++         * the binary Pynac archive for ``self`` as bytes.
+ 
+         TESTS::
+ 
+@@ -754,7 +754,7 @@ cdef class Expression(Expression_abc):
+         """
+         cdef GArchive ar
+         ar.archive_ex(self._gobj, "sage_ex")
+-        return (0, [repr(x) for x in self.variables()], ccrepr(ar))
++        return (0, [repr(x) for x in self.variables()], ccbytes(ar))
+ 
+     def _dbgprint(self):
+         r"""
+diff --git a/src/sage/symbolic/pynac_function_impl.pxi b/src/sage/symbolic/pynac_function_impl.pxi
+index 5b26f180081f1a4f78fac19bab57c1ceb09dfd0f..a2c3864b39d7845dab92bbe10a5c6f67bec7f7cb 100644
+--- a/src/sage/symbolic/pynac_function_impl.pxi
++++ b/src/sage/symbolic/pynac_function_impl.pxi
+@@ -189,7 +189,7 @@ cpdef get_sfunction_from_serial(unsigned int serial):
+     return sfunction_serial_dict.get(serial)
+ 
+ 
+-cpdef get_sfunction_from_hash(long myhash):
++cpdef get_sfunction_from_hash(Py_hash_t myhash):
+     """
+     Return an already created
+     :class:`~sage.symbolic.function.SymbolicFunction` given the hash.
+diff --git a/src/sage/symbolic/subring.py b/src/sage/symbolic/subring.py
+index da7a6ff0769dd4947c57b11cc186c4460f9e341b..bcb9988082fed4ec5dd506a198b8f8277fd3f9ea 100644
+--- a/src/sage/symbolic/subring.py
++++ b/src/sage/symbolic/subring.py
+@@ -1021,4 +1021,6 @@ class SymbolicConstantsSubring(SymbolicSubringAcceptingVars):
+             sage: _.parent()
+             Symbolic Constants Subring
+         """
+-        return self(SR('I') * SR('pi') * SR('e'))
++        # String parsing can pick up user-defined variables with the same names.
++        from sage.symbolic.constants import I, e, pi
++        return self(SR(I) * pi * e)

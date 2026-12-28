@@ -1,0 +1,162 @@
+[
+  {
+    "package": "python-jupyter_notebook",
+    "file": "mingw-w64-ucrt-x86_64-python-jupyter_notebook-7.7.0-1-any.pkg.tar.zst",
+    "sha256": "a998d8617024bffd92431ee9c972075827000c629a7b1785b8479c63c27a4e75"
+  },
+  {
+    "package": "python-jupyter_notebook_shim",
+    "file": "mingw-w64-ucrt-x86_64-python-jupyter_notebook_shim-0.2.4-4-any.pkg.tar.zst",
+    "sha256": "5629b634e877de24c8909340af526ae0adb9881edf8254b022cde4cbc4265445"
+  },
+  {
+    "package": "python-jupyter_server",
+    "file": "mingw-w64-ucrt-x86_64-python-jupyter_server-2.21.3-1-any.pkg.tar.zst",
+    "sha256": "34270a8db6a00b810b7d1c5d4190b885f6f30c2a0f91376d4cb23cae0844b80b"
+  },
+  {
+    "package": "python-jupyter-events",
+    "file": "mingw-w64-ucrt-x86_64-python-jupyter-events-0.12.1-1-any.pkg.tar.zst",
+    "sha256": "baf17fd69185226b2961fe9c89a973b225a43b6000d156eead1ba7ab3e9f4320"
+  },
+  {
+    "package": "python-click",
+    "file": "mingw-w64-ucrt-x86_64-python-click-8.5.1-1-any.pkg.tar.zst",
+    "sha256": "c57fbb2e462ee523a60a555d1ef6c662d4c3a0026ecab973e72432df25a30fe9"
+  },
+  {
+    "package": "python-jsonschema",
+    "file": "mingw-w64-ucrt-x86_64-python-jsonschema-4.26.0-2-any.pkg.tar.zst",
+    "sha256": "32c86b35edc5cfa0b1cd12eeb94c20f907811f2b657cbd0a5d05e4cc2f49c7d1"
+  },
+  {
+    "package": "python-attrs",
+    "file": "mingw-w64-ucrt-x86_64-python-attrs-26.1.0-2-any.pkg.tar.zst",
+    "sha256": "281aa01be3eb10ebc840a27ed4f62bbaf3b741b84b2d9beff4936fe6348acfe4"
+  },
+  {
+    "package": "python-jsonschema-specifications",
+    "file": "mingw-w64-ucrt-x86_64-python-jsonschema-specifications-2025.9.1-3-any.pkg.tar.zst",
+    "sha256": "63e46d2422bafa4128b1cdea6411bf72f9403722ff0ead3b20361bd42a42a91e"
+  },
+  {
+    "package": "python-referencing",
+    "file": "mingw-w64-ucrt-x86_64-python-referencing-0.37.0-3-any.pkg.tar.zst",
+    "sha256": "d4f5067dfa7ab2352317f6424bbfd05053686f6116e22096c3a99c4e102bb270"
+  },
+  {
+    "package": "python-rpds-py",
+    "file": "mingw-w64-ucrt-x86_64-python-rpds-py-2026.12.2-1-any.pkg.tar.zst",
+    "sha256": "f917e7106ffc171864fd474b7ecb01f3287c8d50438e4253e949f0881a463292"
+  },
+  {
+    "package": "python-rich",
+    "file": "mingw-w64-ucrt-x86_64-python-rich-15.0.0-1-any.pkg.tar.zst",
+    "sha256": "0e1a4766706f2c99fe6cbf9b67fe74567b2a7afb64e02891ebc81c2ee6d49742"
+  },
+  {
+    "package": "python-markdown-it-py",
+    "file": "mingw-w64-ucrt-x86_64-python-markdown-it-py-4.4.0-1-any.pkg.tar.zst",
+    "sha256": "a624fb3f29a5b53163d74d4a30186feea0973d2bfa322af18766cddd0d512ee8"
+  },
+  {
+    "package": "python-mdurl",
+    "file": "mingw-w64-ucrt-x86_64-python-mdurl-0.1.2-5-any.pkg.tar.zst",
+    "sha256": "cb416ffd643c06e3cf3f6ff31df6b546a92d15a266772361303c97aff12a75cf"
+  },
+  {
+    "package": "python-jupyter-nbconvert",
+    "file": "mingw-w64-ucrt-x86_64-python-jupyter-nbconvert-7.18.0-1-any.pkg.tar.zst",
+    "sha256": "8b368061b6b9061529c56ffcb8f32211699be3ba49bb406e0340dffea4c30052"
+  },
+  {
+    "package": "python-pywin32",
+    "file": "mingw-w64-ucrt-x86_64-python-pywin32-310-4-any.pkg.tar.zst",
+    "sha256": "a934bf3daa568aae7740a6c3210628fb991aadd05881983200deb19bb8f6aec0"
+  },
+  {
+    "package": "python-jupyter-nbclient",
+    "file": "mingw-w64-ucrt-x86_64-python-jupyter-nbclient-0.11.0-1-any.pkg.tar.zst",
+    "sha256": "162ecedf51bdc4c412fde79e0c1edf6438f9ff9922be2d165c9302bafe393ca9"
+  },
+  {
+    "package": "python-jupyter-nbformat",
+    "file": "mingw-w64-ucrt-x86_64-python-jupyter-nbformat-5.11.1-1-any.pkg.tar.zst",
+    "sha256": "8935c0ea1ad900ab09d6ca4969b0c9281ddc5fde9a8b32abf0f483a50fb2fca4"
+  },
+  {
+    "package": "python-turbohtml",
+    "file": "mingw-w64-ucrt-x86_64-python-turbohtml-1.18.1-1-any.pkg.tar.zst",
+    "sha256": "87986f38d049ef993db89cab63a3907cf8a56acbdcf832d65686bd2c4c8d582a"
+  },
+  {
+    "package": "python-jupyter-server-terminals",
+    "file": "mingw-w64-ucrt-x86_64-python-jupyter-server-terminals-0.5.4-2-any.pkg.tar.zst",
+    "sha256": "d167921cfec7d0ed1ad73e4de0eee0aff67b5012db10a87cfb783d5e329a0e87"
+  },
+  {
+    "package": "python-pywinpty",
+    "file": "mingw-w64-ucrt-x86_64-python-pywinpty-3.1.2-2-any.pkg.tar.zst",
+    "sha256": "8dc4b125d47e4a977e6c4ac99c3c81fe930a4f6731d9dbb73c7d6caf34532170"
+  },
+  {
+    "package": "python-terminado",
+    "file": "mingw-w64-ucrt-x86_64-python-terminado-0.19.0-1-any.pkg.tar.zst",
+    "sha256": "5b7de57235e1d30d36eec460e35ec6c4e54c8823cce3645ff5227bbb10bcdf68"
+  },
+  {
+    "package": "python-jupyterlab",
+    "file": "mingw-w64-ucrt-x86_64-python-jupyterlab-4.7.0-2-any.pkg.tar.zst",
+    "sha256": "c74ac3a313e9090dc6d2cfc04ffe76ea8a7bb95ed41710e156e42fa2e6ae49b5"
+  },
+  {
+    "package": "python-httpx2",
+    "file": "mingw-w64-ucrt-x86_64-python-httpx2-2.18.2-1-any.pkg.tar.zst",
+    "sha256": "d319d4da11c722e540c81b96481eede52ad428c59a1ce4c73ae7681b00fb80b9"
+  },
+  {
+    "package": "python-httpcore2",
+    "file": "mingw-w64-ucrt-x86_64-python-httpcore2-2.18.2-1-any.pkg.tar.zst",
+    "sha256": "62d899f07c3a13a84c439ac077b86786781117266228566367de6f29453e40e4"
+  },
+  {
+    "package": "python-truststore",
+    "file": "mingw-w64-ucrt-x86_64-python-truststore-0.10.5-1-any.pkg.tar.zst",
+    "sha256": "cca983ccfa4879a6f666822a8a8792f97c22aeae59bb7a53796dfe6f0915c9a2"
+  },
+  {
+    "package": "python-ipykernel",
+    "file": "mingw-w64-ucrt-x86_64-python-ipykernel-6.31.0-3-any.pkg.tar.zst",
+    "sha256": "1126c1d0737268816466400035bae3956462c13ca1b684807c82756940555a65"
+  },
+  {
+    "package": "python-jupyter-builder",
+    "file": "mingw-w64-ucrt-x86_64-python-jupyter-builder-1.4.0-1-any.pkg.tar.zst",
+    "sha256": "826fe538dfd74587fcaa0cdfb6e29e08a486ac858508c0672841bcea6d875803"
+  },
+  {
+    "package": "python-jupyter-lsp",
+    "file": "mingw-w64-ucrt-x86_64-python-jupyter-lsp-2.3.1-1-any.pkg.tar.zst",
+    "sha256": "c8e1dd5c1bebac24b50453021b59edc9a50ef5b589e59cc9bb107dcbd734c200"
+  },
+  {
+    "package": "python-jupyterlab-server",
+    "file": "mingw-w64-ucrt-x86_64-python-jupyterlab-server-2.29.0-1-any.pkg.tar.zst",
+    "sha256": "e01b7801dd218bc21279c9081abbeac95ceb1337eb712ec1ec7722a59f2ffcc1"
+  },
+  {
+    "package": "python-jupyter_console",
+    "file": "mingw-w64-ucrt-x86_64-python-jupyter_console-6.6.3-7-any.pkg.tar.zst",
+    "sha256": "66ebd0e2a76475c2fb36c7f221a84768f98468e339f0dca3ae903760d84bb08c"
+  },
+  {
+    "package": "conpty",
+    "file": "mingw-w64-ucrt-x86_64-conpty-1.25.3521.0-1-any.pkg.tar.zst",
+    "sha256": "313ae887a5739f2e783254bc45428594f1d498cd7910182f16857a823bc4e27d"
+  },
+  {
+    "package": "winpty",
+    "file": "mingw-w64-ucrt-x86_64-winpty-0.4.3-4-any.pkg.tar.zst",
+    "sha256": "8727046337b5572acba7230802537e4fd7876a8005db5817b37cb4082bf6abc9"
+  }
+]

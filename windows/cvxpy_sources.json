@@ -1,0 +1,78 @@
+{
+  "cvxpy-1.8.2.tar.gz": [
+    "https://files.pythonhosted.org/packages/6c/bf/3f95436c901614a10b53d091f4c2a4e821f8067ca745231ae4bd3494ef30/cvxpy-1.8.2.tar.gz",
+    "c75489ebf09d1bd21c009b410f4e2fafe5b1704c1e46c45b1346f09e9f925974"
+  ],
+  "clarabel-0.11.1-cp39-abi3-win_amd64.whl": [
+    "https://files.pythonhosted.org/packages/41/e6/4eee3062088c221e5a18b054e51c69f616e0bb0dc1b0a1a5e0fe90dfa18e/clarabel-0.11.1-cp39-abi3-win_amd64.whl",
+    "557d5148a4377ae1980b65d00605ae870a8f34f95f0f6a41e04aa6d3edf67148"
+  ],
+  "scs-3.2.11.tar.gz": [
+    "https://files.pythonhosted.org/packages/9e/59/5cb7f9612a5a3ff6efd4ab2d899902a536cc5974a7edb589084c5577291c/scs-3.2.11.tar.gz",
+    "2a5455cf2093d07f84f2f848c199faed52e79cdb3a11fe250b5622b6bbac4913"
+  ],
+  "osqp-1.1.1-cp314-cp314-win_amd64.whl": [
+    "https://files.pythonhosted.org/packages/8a/c4/d6c1d030b6df9233ee5b50d32fcb6a8c720891d88f674810f934a380bc93/osqp-1.1.1-cp314-cp314-win_amd64.whl",
+    "514b2e1d14b5bad9a91ff4dbcbad8da75ef4fb5eee18864e0bbbb620fc6dbcd7"
+  ],
+  "osqp-1.1.1.tar.gz": [
+    "https://files.pythonhosted.org/packages/df/09/fb28f57d6eba067fbb6c941c9136f8d2e41b3d4fd4ddac643cf734210085/osqp-1.1.1.tar.gz",
+    "1719e6a88f2ec2bd5dab06131331d1433152fb222372832727d9eb5604d7acf4"
+  ],
+  "ecos-2.0.14.tar.gz": [
+    "https://files.pythonhosted.org/packages/2e/5f/17716c533da95ed110815b159efa22b1064c8c41fd5c862f21aff7a7fec0/ecos-2.0.14.tar.gz",
+    "64b3201c0e0a7f0129050557c4ac50b00031e80a10534506dba1200c8dc1efe4"
+  ],
+  "joblib-1.5.3-py3-none-any.whl": [
+    "https://files.pythonhosted.org/packages/7b/91/984aca2ec129e2757d1e4e3c81c3fcda9d0f85b74670a094cc443d9ee949/joblib-1.5.3-py3-none-any.whl",
+    "5fc3c5039fc5ca8c0276333a188bbd59d6b7ab37fe6632daa76bc7f9ec18e713"
+  ],
+  "mingw-w64-ucrt-x86_64-pybind11-3.1.0-1-any.pkg.tar.zst": [
+    "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-pybind11-3.1.0-1-any.pkg.tar.zst",
+    "f69a53dd48cd6e7cf52ef28b976aafbaa7ba511ed7866f6c004ea17e5666af80"
+  ],
+  "mingw-w64-ucrt-x86_64-highs-1.16.1-1-any.pkg.tar.zst": [
+    "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-highs-1.16.1-1-any.pkg.tar.zst",
+    "00dc0b172636d3c14e00a3adbe1974ab2ded174146f39a9d8feb6953877a5a04"
+  ],
+  "osqp-v1.0.0.tar.gz": [
+    "https://codeload.github.com/osqp/osqp/tar.gz/refs/tags/v1.0.0",
+    "dd6a1c2e7e921485697d5e7cdeeb043c712526c395b3700601f51d472a7d8e48"
+  ],
+  "qdldl-v0.1.8.tar.gz": [
+    "https://codeload.github.com/osqp/qdldl/tar.gz/refs/tags/v0.1.8",
+    "ecf113fd6ad8714f16289eb4d5f4d8b27842b6775b978c39def5913f983f6daa"
+  ],
+  "highspy-1.16.1.tar.gz": [
+    "https://files.pythonhosted.org/packages/9f/b1/040e791d2413db80fe232c090ccc3b95abf090818fff2cbd896f1353527c/highspy-1.16.1.tar.gz",
+    "09d0f85d61ca8b1caa0b7bcaa02e75a51d11aaa5ff789b9d19637a99db6c56d4"
+  ],
+  "numpy-2.4.4-cp314-cp314-win_amd64.whl": [
+    "https://files.pythonhosted.org/packages/fa/22/4cc31a62a6c7b74a8730e31a4274c5dc80e005751e277a2ce38e675e4923/numpy-2.4.4-cp314-cp314-win_amd64.whl",
+    "715d1c092715954784bc79e1174fc2a90093dc4dc84ea15eb14dad8abdcdeb74"
+  ],
+  "cvxopt-1.3.3.tar.gz": [
+    "https://files.pythonhosted.org/packages/3f/b7/0e6ecb45c152029310a0cf7594e518f3591b363d4e06638526efc7872cb8/cvxopt-1.3.3.tar.gz",
+    "8059cef41f1f115c87bc9b75fec9f86db95e7f0afcf03a52d619ba433e443bcb"
+  ],
+  "mingw-w64-ucrt-x86_64-glpk-5.0-8-any.pkg.tar.zst": [
+    "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-glpk-5.0-8-any.pkg.tar.zst",
+    "bdfdaf23fbfc12465b92385dad58a23e58a2c002decd4a1d5a752365d0ea44ba"
+  ],
+  "mingw-w64-ucrt-x86_64-python-cvxopt-1.3.3-1-any.pkg.tar.zst": [
+    "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-cvxopt-1.3.3-1-any.pkg.tar.zst",
+    "7c36e5579680c846ec947c8dbe56c6f74a71d5e346cfbdbdd972445d9f6797a0"
+  ],
+  "mingw-w64-ucrt-x86_64-suitesparse-7.14.1-1-any.pkg.tar.zst": [
+    "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-suitesparse-7.14.1-1-any.pkg.tar.zst",
+    "3f771546751a3e8a46b47c589bfc9ad82278ce6c88c55b3a306526f0436b05ad"
+  ],
+  "mingw-w64-ucrt-x86_64-fftw-3.3.11-2-any.pkg.tar.zst": [
+    "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-fftw-3.3.11-2-any.pkg.tar.zst",
+    "8bcffc286600ae011726e9356f19ea8afba0a622427c77e89b5a09ecce252d95"
+  ],
+  "fftw-3.3.11.tar.gz": [
+    "https://www.fftw.org/fftw-3.3.11.tar.gz",
+    "5630c24cdeb33b131612f7eb4b1a9934234754f9f388ff8617458d0be6f239a1"
+  ]
+}
