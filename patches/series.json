@@ -23,5 +23,10 @@
     "file": "0005-gap.patch",
     "sha256": "1e999c5d328cfef88228a7ea53eb3bb799f03fdc4cd74152d78616d4364b7dc7",
     "files": 1
+  },
+  {
+    "file": "0006-doctest.patch",
+    "sha256": "8f3d70f8025167062f62322731605c5dac0dfb124b12c83fbb642af2fb411deb",
+    "files": 2
   }
 ]

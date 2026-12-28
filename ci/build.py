@@ -71,7 +71,7 @@ def build(root, jobs, offline, overlay):
     opt = ["--offline"] if offline else []
     paths = ["--source", source, "--work", work]
     native = [*paths, "--runtime", runtime]
-    execute(CI / "fetch.py", *paths, *opt)
+    execute(CI / "fetch.py", *paths, *opt, *(["--bootstrap-only"] if overlay else []))
     execute(win / "check_cache.py", "--work", work)
     execute(win / "prepare_runtime.py", "--archive", work / "native.7z",
             "--toolchain", work / "ucrt/ucrt64", "--dest", runtime, "--offline")

@@ -71,15 +71,15 @@ def evidence(root, stage, with_extensions):
         data = load(records[name])
         require(data.get("status") == "passed" and data.get("blockers") == [],
                 f"Expected a passing report: {name}")
-    if (base / "licenses.json").is_file():
-        records["licenses.json"] = regular(base, "licenses.json")
-        licenses = load(records["licenses.json"])
-        require(licenses["header_source_references"] == 22 and licenses["bundled_static_sources"] > 0
-                and licenses["indexed_archives"] > 0, "Incomplete license inventory")
-        if with_extensions:
-            require(licenses["verified_cache_files"] == licenses["indexed_archives"]
-                    and licenses["verified_additional_header_files"] == 17,
-                    "Incomplete license audit for compiler inputs")
+    require((base / "licenses.json").is_file(), "Missing license audit")
+    records["licenses.json"] = regular(base, "licenses.json")
+    licenses = load(records["licenses.json"])
+    require(licenses["header_source_references"] == 22 and licenses["bundled_static_sources"] > 0
+            and licenses["indexed_archives"] > 0, "Incomplete license inventory")
+    if with_extensions:
+        require(licenses["verified_cache_files"] == licenses["indexed_archives"]
+                and licenses["verified_additional_header_files"] == 17,
+                "Incomplete license audit for compiler inputs")
     if with_extensions:
         summary = load(records["tests/summary.json"])
         stages = summary["stages"]
