@@ -1,71 +1,159 @@
 # SageMath for Windows x64
 
-[![Windows build](https://github.com/DDEEII/sagemath-windows-native/actions/workflows/windows.yml/badge.svg)](https://github.com/DDEEII/sagemath-windows-native/actions/workflows/windows.yml) · [Releases](https://github.com/DDEEII/sagemath-windows-native/releases) · [Actions](https://github.com/DDEEII/sagemath-windows-native/actions/workflows/windows.yml)
+[![Windows CI](https://github.com/DDEEII/sagemath-windows-native/actions/workflows/windows.yml/badge.svg)](https://github.com/DDEEII/sagemath-windows-native/actions/workflows/windows.yml)
+[Releases](https://github.com/DDEEII/sagemath-windows-native/releases) · [Installation](#installation) · [Build from source](#build-from-source) · [Report an issue](https://github.com/DDEEII/sagemath-windows-native/issues) · [简体中文](README.zh-CN.md)
 
-A community Windows port of SageMath using MinGW-w64, UCRT and native CPython. The source build recompiles every Sage extension. It uses locked third-party binaries and builds selected external components locally. A source preview contains code only. A tested extension release requires installation and dependency downloads. This project is independent of the SageMath team.
+Run [SageMath](https://github.com/sagemath/sage) directly on Windows 11 x64. Work with exact arithmetic, symbolic expressions, matrices, and plots in the interactive shell, in `.sage` scripts, or in JupyterLab. The installation includes Python, mathematical libraries, and a C/C++ compiler. Sage runs without WSL, Cygwin, or an MSYS2 shell.
 
-本仓库维护原生 Windows x64 移植，运行时无需 WSL、Cygwin 或 MSYS 终端。当前审查基线是 [SageMath 11.0](https://github.com/sagemath/sage/tree/592a6a7341d3063dfc135deed2946b029a629eb5)。仓库保存移植所需的[补丁](patches/series.json)、[编译适配](ci/compiler/fixes)、[启动器和原生组件](windows)、依赖锁、测试和发布工具。每次构建从上游稳定标签重新得到完整源码，并核对对应提交。
+This community port is independent of the SageMath project. It uses MinGW-w64 and the Windows Universal C Runtime (UCRT).
 
-## 选择下载内容
+> **Installing SageMath?** Start with the [Windows extension release](https://github.com/DDEEII/sagemath-windows-native/releases/latest). Download the installer and checksum file. The installer fetches the matching archives, builds several dependencies locally, and tests the result. The extension archive alone cannot run Sage.
 
-| 发布标签 | 内容和用途 |
+<a name="安装或从源码构建"></a>
+
+## Installation
+
+### Requirements
+
+- Windows 11 x64 with PowerShell 5.1 or later, `curl.exe`, and `tar.exe`.
+- **64-bit Python 3.12 or 3.13** for installation, plus Git and 7-Zip. The SageMath 11.0 runtime includes its own Python 3.14.
+- Internet access for roughly 2 GB of downloads plus source checkouts. Allow about 30 GB of free disk space for the build.
+- A new or empty, writable directory such as `D:\SageInstall`. Keep the path short and use **ASCII characters in every folder name**, including parent directories. Substitute a writable drive on your machine.
+
+### Verify the download
+
+Open [Releases](https://github.com/DDEEII/sagemath-windows-native/releases) and choose a tag ending in `-win64-extensions`, such as [v11.0-win64-extensions](https://github.com/DDEEII/sagemath-windows-native/releases/tag/v11.0-win64-extensions). Save **`Install-SageMath.ps1`** and **`SHA256SUMS.txt`** from the same release together in a folder outside the installation directory. The script in the repository is a template.
+
+Open PowerShell in the download folder and run the following command.
+
+```powershell
+(Get-FileHash .\SHA256SUMS.txt -Algorithm SHA256).Hash
+```
+
+Compare the result with the SHA-256 for `SHA256SUMS.txt` printed in the release notes. Ignore letter case. **Stop if the values differ.**
+
+### Run the installer
+
+The following block checks the installer against the verified checksum file before running it. If `python.exe` points to another version, add `-Python 'C:\Python313\python.exe'` to the installer command, using your interpreter's actual path.
+
+```powershell
+$hash = (Get-FileHash .\Install-SageMath.ps1 -Algorithm SHA256 -ErrorAction Stop).Hash
+if ((Get-Content .\SHA256SUMS.txt -ErrorAction Stop) -contains "$hash  Install-SageMath.ps1") {
+    .\Install-SageMath.ps1 -Destination D:\SageInstall -Jobs 3
+} else {
+    throw 'Installer checksum mismatch'
+}
+```
+
+On success, the installer prints the path to `sage.exe`. For 11.0, the example above creates `D:\SageInstall\SageMath-11.0-win64`. To relocate Sage, close Sage and Jupyter, then move the entire folder.
+
+## First calculation
+
+Open PowerShell in the folder containing `sage.exe`. These commands check the version, add two exact fractions, and evaluate a definite integral. The output shown is for SageMath 11.0.
+
+```powershell
+.\sage.exe --version
+.\sage.exe -c "print(1/3 + 1/6)"
+.\sage.exe -c "print(integral(x^2, x, 0, 1))"
+```
+
+```text
+11.0
+1/2
+1/3
+```
+
+| Task | PowerShell command |
 | --- | --- |
-| `v<版本>-windows-source` | 源码预览，含已应用补丁的完整 Sage 源码、移植仓库快照、可重放的合并补丁和静态检查报告。此阶段没有 Windows 可执行程序，也没有通过运行验收的含义。 |
-| `v<版本>-win64-extensions` | 全量构建和运行测试成功后发布。包含 Sage 原生扩展、安装脚本、匹配的源码包、构建报告、来源记录及 SHA-256 校验清单。扩展压缩包不能单独运行。 |
+| Start the interactive shell | `.\sage.exe` |
+| Run a Sage script | `.\sage.exe .\example.sage` |
+| Open [the example notebook](windows/SageMath-Windows.ipynb) in JupyterLab | `.\sage.exe -n jupyterlab`, then select `SageMath-Windows.ipynb` and the SageMath kernel |
+| Use the bundled Python interpreter | `.\sage.exe --python -c "from sage.all import QQ; print(QQ(1)/3)"` |
 
-在 [Releases](https://github.com/DDEEII/sagemath-windows-native/releases) 里找相应标签。GitHub 自动附带的 Source code (zip/tar.gz) 仅含本仓库，完整上游源码在单独的 `SageMath-<版本>-windows-source.7z` 中。
+In Sage syntax, `^` means exponentiation and `1/3` stays exact. With `--python`, use Python syntax such as `**` and `QQ(1)/3`.
 
-## 安装或从源码构建
+## Build from source
 
-Choose a short, writable ASCII path such as `D:\SageBuild` for installation or compilation. This applies to every parent directory. The bootstrap version of Singular and the MinGW linker can fail on non-ASCII paths. Run `sage.exe` in the resulting `SageMath-<version>-win64` folder after installation.
+Use either method below to recompile every Sage extension. Start with the [installation prerequisites](#requirements) and a fresh `D:\SageBuild` directory.
 
-建议使用 Windows 11 x64、64 位 Python 3.13、Git、7-Zip 和 curl.exe。安装和编译请使用可写的短路径，例如 `D:\SageBuild`。**包括上级目录在内，整个路径需使用 ASCII 字符**，否则引导阶段的 Singular 或 MinGW 链接器可能无法加载文件。建议预留约 30 GB 空间。下载量约 2 GB，另需检出源码。PowerShell 下执行以下命令。安装完成后，在生成的 `SageMath-<版本>-win64` 目录运行 `sage.exe`。交互、脚本、Jupyter 和本机编译示例见[中文使用说明](windows/README.zh-CN.md)。
+The 11.0 build uses a prebuilt toolchain and [a third-party 11.0.rc0 environment](windows/prepare_runtime.py) to bootstrap the build. It applies [Windows compiler fixes](ci/compiler/fixes/), then checks the installed extensions against the new build report, including each file's SHA-256.
 
-**使用已发布的扩展。** 仅当正式扩展版存在时，从同一发行页下载 `Install-SageMath.ps1` 和 `SHA256SUMS.txt`。先对照发行正文中的清单哈希，再核对脚本哈希。仓库内同名文件是待填入版本与摘要的模板。安装会下载依赖并编译外部组件。
+<details>
+<summary><strong>Build a specific release from its source archive</strong></summary>
 
-```powershell
-Get-FileHash .\SHA256SUMS.txt, .\Install-SageMath.ps1 -Algorithm SHA256
-.\Install-SageMath.ps1 -Destination D:\SageInstall -Jobs 3
-```
-
-**从完整源码压缩包编译。** 将已核对的源码包解压到新的 `D:\SageBuild`，其下应直接包含 `sage` 和 `port` 两个目录。
+Download `SageMath-<version>-windows-source.7z` from the [release assets](https://github.com/DDEEII/sagemath-windows-native/releases). Verify the [checksum file](#verify-the-download) and compare the archive's SHA-256 with its entry in that file. Extract the archive with 7-Zip so that `D:\SageBuild\sage` and `D:\SageBuild\port` are siblings. The patches are already applied.
 
 ```powershell
-Set-Location D:\SageBuild
+Set-Location D:\SageBuild -ErrorAction Stop
 python -m venv build-python
+if ($LASTEXITCODE) { throw 'Could not create the build environment' }
 $py = '.\build-python\Scripts\python.exe'
-& $py -m pip install --only-binary=:all: --require-hashes -r port\ci\requirements.txt
-if ($LASTEXITCODE) { throw 'Build dependencies failed' }
-& $py -B -X utf8 port\ci\build.py --root D:\SageBuild --jobs 3
-if ($LASTEXITCODE) { throw 'See the failed step and reports' }
+& $py -m pip install --only-binary=:all: --require-hashes -r .\port\ci\requirements.txt
+if ($LASTEXITCODE) { throw 'Could not install build dependencies' }
+& $py -B -X utf8 .\port\ci\build.py --root D:\SageBuild --jobs 3
+if ($LASTEXITCODE) { throw 'Build or tests failed' }
 ```
 
-**直接从 Git 构建。** 以下命令选择经过审查的基线。去掉 `--mode check` 并改用 `--mode build` 可在检查更新时探测最新稳定版。如何选择提交、更新锁和处理构建失败见[维护指南](docs/maintenance.md)。
+GitHub's automatic source ZIP and tarball contain only this port repository. Tags ending in `-windows-source` are source previews and carry no Windows runtime test result.
+
+</details>
+
+<details>
+<summary><strong>Build the reviewed upstream version from Git</strong></summary>
+
+Use a clean checkout. The preparation step checks the upstream tag against [the pinned commit](ci/baseline.json), applies the [patch series](patches/series.json), and verifies that the combined patch reproduces the same source tree.
 
 ```powershell
 git clone https://github.com/DDEEII/sagemath-windows-native.git D:\SagePort
-Set-Location D:\SagePort
+if ($LASTEXITCODE) { throw 'Clone failed' }
+Set-Location D:\SagePort -ErrorAction Stop
 python -m venv .venv
+if ($LASTEXITCODE) { throw 'Could not create the build environment' }
 $py = '.\.venv\Scripts\python.exe'
-& $py -m pip install --only-binary=:all: --require-hashes -r ci\requirements.txt
-if ($LASTEXITCODE) { throw 'Build dependencies failed' }
-& $py ci\upstream.py --mode check
+& $py -m pip install --only-binary=:all: --require-hashes -r .\ci\requirements.txt
+if ($LASTEXITCODE) { throw 'Could not install build dependencies' }
+& $py -B -X utf8 .\ci\upstream.py --mode check
 if ($LASTEXITCODE) { throw 'Upstream check failed' }
-$base = Get-Content ci\baseline.json -Raw | ConvertFrom-Json
-& $py -B -X utf8 ci\prepare.py --root D:\SageBuild --version $base.version --commit $base.commit
+$base = Get-Content .\ci\baseline.json -Raw | ConvertFrom-Json
+& $py -B -X utf8 .\ci\prepare.py --root D:\SageBuild --version $base.version --commit $base.commit
 if ($LASTEXITCODE) { throw 'Source preparation failed' }
-& $py -B -X utf8 ci\build.py --root D:\SageBuild --jobs 3
-if ($LASTEXITCODE) { throw 'Build or test failed' }
+& $py -B -X utf8 .\ci\build.py --root D:\SageBuild --jobs 3
+if ($LASTEXITCODE) { throw 'Build or tests failed' }
 ```
 
-## 自动更新与边界
+</details>
 
-[工作流](.github/workflows/windows.yml) 每天 03:17 UTC 检查数字稳定标签。新版本触发补丁重放、扩展和依赖差异检查、Windows 编译、测试和发布。版本、上游提交、合并补丁、发行文件名和安装元数据随目标版本更新。每次生成版本化源码快照，审查基线与锁文件由维护者在确认兼容性后更新。
+Both methods produce `D:\SageBuild\SageMath-<version>-win64\sage.exe`. Follow [First calculation](#first-calculation) to try the build.
 
-11.0 计划有 575 个 Sage 扩展，包括自动生成的解释器。全量构建在安装前重新编译所有目标，检查 Windows ABI、导出符号、文件清单和哈希。测试包括扩展导入、DLL、数学运算、Jupyter、Ctrl+C 和选定上游文档示例。未覆盖上游全部长测。版本越界、补丁冲突、依赖无法解析或测试失败时，正式发布终止。
+## Compatibility and test coverage
 
-工具链、原生 Python 3.14 和部分第三方库使用校验过的预编译输入。引导阶段使用第三方 11.0.rc0 包，最终核对所有 Sage 扩展已替换。部分外部 DLL 的完整再分发条件仍待核实，项目不发布整个第三方运行环境。NumPy MinGW 构建属实验性，进程、信号、LinBox 和 Singular 存在[已知差异](windows/README.zh-CN.md#已知差异与限制)。
+The [11.0 release build](https://github.com/DDEEII/sagemath-windows-native/actions/runs/52346408005) compiled and imported **all 575 Sage extensions**. All nine runtime stages passed, including 32 regression checks, 16 mathematical and integration checks, a DLL audit, and selected upstream doctests. These checks cover only part of SageMath's upstream test suite.
 
-## 许可与贡献
+- NumPy on MinGW-w64 is experimental and may crash. Save work frequently.
+- Parallel workers start as new processes. Interrupts and timeouts can behave differently from Unix.
+- Dense integer matrix operations requested through LinBox use FLINT. Singular's task queue runs serially.
+- Some optional packages, datasets, and development headers are absent. Wheels built for standard Windows CPython may be incompatible with the bundled interpreter.
 
-项目以 [GPL 第 3 版](LICENSE) 分发。上游、参考移植和第三方组件保留各自许可，详见 [COPYING.txt](COPYING.txt) 与 [THIRD_PARTY.md](THIRD_PARTY.md)。欢迎提交最小复现、Windows 版本、上游版本、失败阶段及已去除个人信息的日志。请勿上传凭据、用户目录或整个编译缓存。
+See the [Windows usage guide](windows/README.zh-CN.md) and [build notes](windows/README.md) for details in Chinese.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| The installer says the template is unconfigured | Get the script attached to the extension release. |
+| The installer rejects the destination | Use an empty directory and check every parent folder for non-ASCII characters. Use a fresh directory for retries. |
+| A build or runtime check fails | Look under `reports\` in the build directory. Start with `extensions.json`, `dependencies.json`, or `tests\summary.json` and the log for the failed stage. |
+
+## Release process
+
+[GitHub Actions](.github/workflows/windows.yml) checks for stable Sage tags daily at 03:17 UTC. It replays patches, compares extension and dependency changes, builds on Windows x64, and runs tests before publishing an extension release. A rewritten tag, a version outside the reviewed range, a patch conflict, an unresolved new requirement, or a failed test stops publication.
+
+Each release includes `provenance.json` for the source revisions, `build-reports.zip` for the checks, and `SHA256SUMS.txt` for the assets. Maintainers review changes to the [baseline](ci/baseline.json) and dependency locks manually. See the [maintenance guide](docs/maintenance.md) (in Chinese) for workflow modes and recovery steps.
+
+## Contributing
+
+[Report a bug](https://github.com/DDEEII/sagemath-windows-native/issues) with the release tag, Windows version, smallest failing example, and relevant log excerpt. Remove personal paths and credentials. For a pull request, include a regression test and run `python -m unittest discover -s tests -v` from the repository root with the [build dependencies](ci/requirements.txt) installed.
+
+## License and credits
+
+This port is distributed under the [GNU GPL v3](LICENSE). It builds on [SageMath](COPYING.txt) and the [SageMath Windows build project](https://github.com/liyiliuxingyu/sagemath-windows-build) ([MIT license](windows/PORT-LICENSE.txt)). Third-party components retain their own licenses. The complete runtime is assembled locally while redistribution terms for some dependencies remain under review. See [third-party notices and source information](THIRD_PARTY.md).
